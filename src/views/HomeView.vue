@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import HeroPlayer from '../components/media/HeroPlayer.vue'
 import StreamList from '../components/media/StreamList.vue'
+import LatestVod from '../components/media/LatestVod.vue'
 import RegulaminPopup from '../components/RegulaminPopup.vue'
 import { useStreamStore } from '../stores/streamStore'
 
@@ -19,6 +20,11 @@ function getThumbnail(catName: string): string {
   const vod = store.vodItems.find(v => v.programName === catName || v.title.includes(catName))
   return vod?.thumbnailUrl ?? ''
 }
+
+// 6 najnowszych nagrań (wg daty publikacji, malejąco)
+const latestVod = computed(() =>
+  [...store.vodItems].sort((a, b) => b.releaseTime - a.releaseTime).slice(0, 6)
+)
 
 const openPrivacy = ref<number | null>(null)
 const privacyOpen = ref(true)
@@ -98,6 +104,11 @@ const faqItems = [
     <HeroPlayer />
     <h2 class="section-heading">Kanały TV</h2>
     <StreamList />
+
+    <section id="najnowsze" v-if="latestVod.length" class="categories-section">
+      <h2 class="section-heading">Najnowsze VOD</h2>
+      <LatestVod :items="latestVod" />
+    </section>
 
     <section id="kategorie" v-if="store.categories.length" class="categories-section">
       <h2 class="section-heading">Kategorie</h2>
