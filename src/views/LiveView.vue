@@ -1,54 +1,76 @@
 <script setup lang="ts">
-import { ref, computed, inject, onMounted } from 'vue'
+import { ref, computed, inject, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+
+const PLAYER_ORIGIN = 'https://player-itv.itvt.xyz'
 
 const route = useRoute()
 const router = useRouter()
 const openUnavailablePopup = inject<() => void>('openUnavailablePopup')
 const loaded = ref(false)
+const frame = ref<HTMLIFrameElement | null>(null)
 
-const name = computed(() => route.params.name as string)
-
-const playerUrl = computed(() => {
-  if (!name.value) return null
-  return `https://player-itv.itvt.xyz/channels/${name.value}`
-})
-
+const name = computed(() => (route.params.name as string | undefined) ?? '')
 const backPath = computed(() => (route.query.ref as string) || '/')
 
+// Kolor akcentu playera = czerwień iVOD (zmienna motywu), żeby embed pasował do strony.
+function accentHex(): string {
+  const v = getComputedStyle(document.documentElement).getPropertyValue('--highlight-red').trim()
+  return /^#[0-9a-f]{6}$/i.test(v) ? v.slice(1) : 'A81414'
+}
+
+// Adres iframe ustalamy RAZ (przy wejściu). Dalsza zmiana kanału idzie przez postMessage,
+// więc iframe się nie przeładowuje i pełny ekran nie jest zamykany.
+const playerUrl =
+  name.value === 'itvt-now'
+    ? null
+    : `${PLAYER_ORIGIN}/?${name.value ? `channel=${encodeURIComponent(name.value)}&` : ''}accent=${accentHex()}`
+
+// kanał, który właśnie zgłosił player — żeby nie odsyłać go z powrotem
+let reported = ''
+
+function onMessage(e: MessageEvent) {
+  if (e.origin !== PLAYER_ORIGIN || e.source !== frame.value?.contentWindow) return
+  const d = e.data as { source?: string; type?: string; channel?: string } | null
+  if (d?.source !== 'itv-player' || d.type !== 'state' || typeof d.channel !== 'string') return
+  if (d.channel === name.value) return
+  reported = d.channel
+  router.replace({ name: 'live', params: { name: d.channel }, query: route.query })
+}
+
+watch(name, (next) => {
+  if (!next || next === reported || next === 'itvt-now') {
+    reported = ''
+    return
+  }
+  frame.value?.contentWindow?.postMessage({ type: 'channel', slug: next }, PLAYER_ORIGIN)
+})
+
 onMounted(() => {
+  window.addEventListener('message', onMessage)
   if (name.value === 'itvt-now') {
     openUnavailablePopup?.()
     router.replace(backPath.value)
   }
 })
 
-function goBack() {
-  router.push(backPath.value)
-}
+onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 </script>
 
 <template>
-  <div v-if="name !== 'itvt-now'" class="live-container">
+  <div v-if="playerUrl" class="live-container">
     <div v-if="!loaded" class="live-loader" />
     <iframe
-      v-if="playerUrl"
+      ref="frame"
       :src="playerUrl"
       class="live-iframe"
       :class="{ loaded }"
-      allow="autoplay; encrypted-media; fullscreen"
+      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+      allowfullscreen
       sandbox="allow-scripts allow-same-origin allow-forms"
       referrerpolicy="no-referrer"
       @load="loaded = true"
     />
-    <div class="live-overlay">
-      <button class="back-btn" @click="goBack">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M19 12H5M12 19l-7-7 7-7"/>
-        </svg>
-        Powrót
-      </button>
-    </div>
   </div>
 </template>
 
@@ -105,33 +127,6 @@ function goBack() {
   opacity: 1;
 }
 
-.live-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding: var(--space-md);
-  background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 100%);
-  pointer-events: none;
-}
 
-.back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-  background: transparent;
-  border: 1px solid rgba(255,255,255,0.3);
-  color: var(--pure-white);
-  padding: 8px 16px;
-  border-radius: var(--radius);
-  cursor: pointer;
-  font-family: var(--font-family);
-  font-size: 14px;
-  pointer-events: auto;
-  transition: background 0.2s;
-}
 
-.back-btn:hover {
-  background: rgba(255,255,255,0.1);
-}
 </style>

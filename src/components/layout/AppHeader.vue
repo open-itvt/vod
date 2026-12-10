@@ -38,6 +38,11 @@ function doSearch(query: string) {
   searchOpen.value = false
 }
 
+// strzałka „Powrót” w nagłówku (strona /live): wyjście z playera do poprzedniej strony
+function goBack() {
+  router.push((route.query.ref as string) || '/')
+}
+
 function closeMenu() {
   menuOpen.value = false
 }
@@ -45,7 +50,12 @@ function closeMenu() {
 
 <template>
   <header class="header">
-    <router-link to="/" class="logo">iVOD</router-link>
+    <div class="head-left">
+      <button v-if="route.name === 'live'" class="back-icon" @click="goBack" aria-label="Powrót">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </button>
+      <router-link to="/" class="logo">iVOD</router-link>
+    </div>
 
     <div class="search-wrap">
       <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -157,6 +167,30 @@ function closeMenu() {
   justify-content: space-between;
   padding: var(--space-md) var(--space-lg);
   gap: var(--space-md);
+}
+
+.head-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.back-icon {
+  width: 44px;
+  height: 44px;
+  margin-left: -8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--pure-white);
+  cursor: pointer;
+}
+
+.back-icon:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .logo {

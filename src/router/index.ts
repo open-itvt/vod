@@ -11,7 +11,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', name: 'home', component: HomeView },
-    { path: '/live/:name', name: 'live', component: LiveView },
+    { path: '/live/:name?', name: 'live', component: LiveView },
     { path: '/search', name: 'search', component: SearchView },
     { path: '/vod/:programName/:part', name: 'vod', component: VodView },
     { path: '/category/:slug', name: 'category', component: CategoryView },

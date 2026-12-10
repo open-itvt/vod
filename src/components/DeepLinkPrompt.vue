@@ -10,7 +10,7 @@ const checking = ref(true)
 const path = computed(() => {
   const name = route.name
   if (name === 'vod') return `/vod/${route.params.programName}/${route.params.part}`
-  if (name === 'live') return `/live/${route.params.name}`
+  if (name === 'live') return `/live/${route.params.name ?? ''}`
   if (name === 'category') return `/category/${route.params.slug}`
   if (name === 'search') return `/search?q=${route.query.q || ''}`
   if (name === 'apps') return '/download'
