@@ -34,15 +34,15 @@ function formatDate(releaseTime: number): string {
 <style scoped>
 .latest-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 300px));
   gap: var(--space-md);
 }
 
 .latest-card {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: var(--space-md);
+  gap: 3px;
+  padding: 12px;
   background: var(--primary-dark);
   border-radius: var(--radius);
   text-decoration: none;
@@ -58,13 +58,13 @@ function formatDate(releaseTime: number): string {
   aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: calc(var(--radius) - 2px);
-  margin-bottom: var(--space-sm);
+  margin-bottom: 6px;
   background: #000;
 }
 
 .latest-title {
   margin: 0;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--pure-white);
   display: -webkit-box;
@@ -76,24 +76,33 @@ function formatDate(releaseTime: number): string {
 
 .latest-program {
   margin: 0;
-  font-size: var(--program-desc-size);
+  font-size: 13px;
   color: var(--light-grey);
 }
 
 .latest-meta {
-  font-size: var(--meta-size);
+  font-size: 12px;
   color: var(--disabled-grey);
 }
 
 @media (max-width: 900px) {
   .latest-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 560px) {
   .latest-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+
+  .latest-card {
+    padding: 8px;
+  }
+
+  .latest-title {
+    font-size: 13px;
   }
 }
 </style>

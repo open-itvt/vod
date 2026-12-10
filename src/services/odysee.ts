@@ -72,6 +72,7 @@ function mapApiToVodItem(item: ApiVodItem): VodItem {
     date: releaseDate,
     releaseTime: item.releaseTime,
     views: 0,
+    duration: item.duration,
   }
 }
 
