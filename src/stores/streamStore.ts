@@ -28,6 +28,8 @@ export interface VodItem {
   date?: string
   releaseTime: number
   views: number
+  /** czas trwania w sekundach; 0 = transmisja na żywo (bez nagrania) */
+  duration?: number
 }
 
 export type SearchableItem = Channel | (VodItem & { type: 'vod' })
