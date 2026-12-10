@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStreamStore } from '../stores/streamStore'
+import { groupCategories } from '../utils/groupCategories'
 
 const route = useRoute()
 const router = useRouter()
@@ -17,15 +18,24 @@ const FEATURED_SLUGS = ['itvt', 'oliwier-stream', 'retro-time']
 const isAll = computed(() => slug.value === 'all')
 const isOther = computed(() => slug.value === 'other')
 
+const otherCategories = computed(() =>
+  store.categories.filter(c => !FEATURED_SLUGS.includes(c.slug))
+)
+
+// „Inne”: kategorie o wspólnych słowach w nazwie łączą się w podkategorie (/category/g-<nazwa>)
+const grouped = computed(() => groupCategories(otherCategories.value))
+const group = computed(() => grouped.value.groups.find(g => g.slug === slug.value) ?? null)
+
+function countItems(names: string[]): number {
+  return names.reduce((n, name) => n + store.itemsByCategory(name).length, 0)
+}
+
 const category = computed(() => {
+  if (group.value) return { name: group.value.name, slug: group.value.slug }
   if (isAll.value) return { name: 'Wszystkie kategorie', slug: 'all' }
   if (isOther.value) return { name: 'Inne', slug: 'other' }
   return store.categories.find(c => c.slug === slug.value) ?? null
 })
-
-const otherCategories = computed(() =>
-  store.categories.filter(c => !FEATURED_SLUGS.includes(c.slug))
-)
 
 const items = computed(() => {
   if (isOther.value) return []
@@ -33,7 +43,9 @@ const items = computed(() => {
 
   let results = isAll.value
     ? store.vodItems.map(v => ({ ...v, type: 'vod' as const }))
-    : store.itemsByCategory(category.value.name)
+    : group.value
+      ? [...new Map(group.value.members.flatMap(m => store.itemsByCategory(m.name)).map(v => [v.id, v])).values()]
+      : store.itemsByCategory(category.value.name)
 
   results.sort((a, b) => {
     let cmp = 0
@@ -65,6 +77,7 @@ function goToItem(item: { programSlug: string; part: number }) {
 <template>
   <main class="category-page">
     <template v-if="category && !isOther">
+      <router-link v-if="group" to="/category/other" class="back-link">← Inne kategorie</router-link>
       <h1 class="page-heading">{{ category.name }}</h1>
 
       <div class="filter-bar">
@@ -110,10 +123,22 @@ function goToItem(item: { programSlug: string; part: number }) {
 
     <template v-else-if="isOther">
       <h1 class="page-heading">Inne kategorie</h1>
-      <p class="item-count">Pozostałe kategorie ({{ otherCategories.length }})</p>
+      <p class="item-count">Pozostałe kategorie ({{ grouped.groups.length + grouped.singles.length }})</p>
       <div class="other-grid">
         <router-link
-          v-for="cat in otherCategories"
+          v-for="g in grouped.groups"
+          :key="g.slug"
+          :to="`/category/${g.slug}`"
+          class="other-card"
+        >
+          <div class="other-thumb">
+            <span class="other-fallback">iTVT</span>
+          </div>
+          <span class="other-name">{{ g.name }}</span>
+          <span class="other-count">{{ countItems(g.members.map(m => m.name)) }} pozycji</span>
+        </router-link>
+        <router-link
+          v-for="cat in grouped.singles"
           :key="cat.slug"
           :to="`/category/${cat.slug}`"
           class="other-card"
@@ -230,6 +255,22 @@ function goToItem(item: { programSlug: string; part: number }) {
 }
 
 .item-meta {
+  font-size: var(--meta-size);
+  color: var(--disabled-grey);
+}
+
+.back-link {
+  align-self: flex-start;
+  font-size: 13px;
+  color: var(--light-grey);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--pure-white);
+}
+
+.other-count {
   font-size: var(--meta-size);
   color: var(--disabled-grey);
 }
