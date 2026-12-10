@@ -21,9 +21,12 @@ function getThumbnail(catName: string): string {
   return vod?.thumbnailUrl ?? ''
 }
 
-// 6 najnowszych nagrań (wg daty publikacji, malejąco)
+// 6 najnowszych gotowych nagrań (malejąco wg daty); transmisje live (duration 0) pomijamy
 const latestVod = computed(() =>
-  [...store.vodItems].sort((a, b) => b.releaseTime - a.releaseTime).slice(0, 6)
+  store.vodItems
+    .filter(v => v.duration === undefined || v.duration > 0)
+    .sort((a, b) => b.releaseTime - a.releaseTime)
+    .slice(0, 6)
 )
 
 const openPrivacy = ref<number | null>(null)
