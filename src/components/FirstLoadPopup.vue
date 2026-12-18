@@ -43,52 +43,59 @@ function handleAccept() {
 </template>
 
 <style scoped>
+/* Mały pasek na dole zamiast okna na środku ekranu */
 .popup-overlay {
   position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.7);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 99999;
   display: flex;
-  align-items: center;
   justify-content: center;
-  z-index: 100000;
   padding: var(--space-md);
+  pointer-events: none;
 }
 
 .popup-card {
-  background: var(--secondary-dark);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--radius);
-  padding: var(--space-lg);
-  max-width: 420px;
+  pointer-events: auto;
   width: 100%;
+  max-width: 760px;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: var(--space-md);
-  text-align: center;
+  padding: 12px 12px 12px 18px;
+  background: #0C0C0E;
+  border: 1px solid #2a282c;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
 }
 
 .popup-title {
-  font-size: var(--h2-size);
-  font-weight: 700;
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--pure-white);
   margin: 0;
 }
 
 .popup-body {
-  font-size: var(--program-desc-size);
+  flex: 1;
+  font-size: 13px;
   color: var(--light-grey);
   margin: 0;
-  line-height: 1.6;
+  line-height: 1.45;
 }
 
 .popup-btn {
-  padding: 12px 24px;
+  flex: none;
+  height: 36px;
+  padding: 0 18px;
   border: none;
-  border-radius: var(--radius);
+  border-radius: 8px;
   background: var(--highlight-red);
   color: var(--pure-white);
   font-family: var(--font-family);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: filter 0.2s;
@@ -98,14 +105,37 @@ function handleAccept() {
   filter: brightness(0.85);
 }
 
+@media (max-width: 640px) {
+  .popup-card {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 12px 14px;
+  }
+
+  .popup-body {
+    flex-basis: 100%;
+    order: 2;
+  }
+
+  .popup-title {
+    flex: 1;
+    order: 1;
+  }
+
+  .popup-btn {
+    order: 1;
+  }
+}
+
 /* Transition */
 .popup-enter-active,
 .popup-leave-active {
-  transition: opacity 0.3s ease;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
 .popup-enter-from,
 .popup-leave-to {
   opacity: 0;
+  transform: translateY(12px);
 }
 </style>

@@ -20,6 +20,8 @@ function setCookie(name: string, value: string, days: number) {
 onMounted(() => {
   if (getCookie(COOKIE_NAME) !== COOKIE_VALUE) {
     showPopup.value = true
+  } else {
+    emit('done') // modal już widziany: od razu pokaż pasek cookies (jeśli jeszcze nie zaakceptowany)
   }
 })
 
