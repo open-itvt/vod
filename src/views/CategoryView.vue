@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStreamStore } from '../stores/streamStore'
 import { groupCategories } from '../utils/groupCategories'
-import { cleanTitle, formatDuration } from '../utils/format'
+import { cleanTitle, formatDuration, pluralVideos } from '../utils/format'
 
 const route = useRoute()
 const router = useRouter()
@@ -136,10 +136,10 @@ function goToItem(item: { programSlug: string; part: number }) {
           class="other-card"
         >
           <div class="other-thumb">
-            <span class="other-fallback">iTVT</span>
+            <span class="other-fallback">{{ g.name }}</span>
           </div>
           <span class="other-name">{{ g.name }}</span>
-          <span class="other-count">{{ countItems(g.members.map(m => m.name)) }} pozycji</span>
+          <span class="other-count">{{ pluralVideos(countItems(g.members.map(m => m.name))) }}</span>
         </router-link>
         <router-link
           v-for="cat in grouped.singles"
@@ -148,9 +148,10 @@ function goToItem(item: { programSlug: string; part: number }) {
           class="other-card"
         >
           <div class="other-thumb">
-            <span class="other-fallback">iTVT</span>
+            <span class="other-fallback">{{ cat.name }}</span>
           </div>
           <span class="other-name">{{ cat.name }}</span>
+          <span class="other-count">{{ pluralVideos(store.itemsByCategory(cat.name).length) }}</span>
         </router-link>
       </div>
       <p v-if="!otherCategories.length" class="empty">Brak innych kategorii</p>
@@ -312,8 +313,8 @@ function goToItem(item: { programSlug: string; part: number }) {
 }
 
 .other-count {
-  font-size: var(--meta-size);
-  color: var(--disabled-grey);
+  font-size: 13px;
+  color: #9A9AA3;
 }
 
 .empty {
@@ -324,24 +325,24 @@ function goToItem(item: { programSlug: string; part: number }) {
 
 .other-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px 16px;
 }
 
 .other-card {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-md);
-  background: var(--primary-dark);
-  border-radius: var(--radius);
+  align-items: flex-start;
+  gap: 4px;
   text-decoration: none;
-  transition: filter 0.2s;
 }
 
-.other-card:hover {
-  filter: brightness(1.1);
+.other-card:hover .other-thumb {
+  border-color: #555;
+}
+
+.other-card:hover .other-name {
+  text-decoration: underline;
 }
 
 .other-thumb {
@@ -350,22 +351,27 @@ function goToItem(item: { programSlug: string; part: number }) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--secondary-dark);
-  border-radius: calc(var(--radius) - 2px);
+  margin-bottom: 6px;
+  padding: 12px;
+  background: radial-gradient(120% 120% at 20% 10%, #2a1416 0%, var(--secondary-dark) 60%, var(--primary-dark) 100%);
+  border: 1px solid #2a282c;
+  border-radius: 10px;
+  transition: border-color 0.2s;
 }
 
 .other-fallback {
-  font-size: 24px;
+  max-width: 100%;
+  font-size: 22px;
   font-weight: 700;
-  color: #0EA5E9;
-  letter-spacing: 2px;
+  line-height: 1.15;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.12);
 }
 
 .other-name {
   font-size: var(--channel-title-size);
   font-weight: 600;
   color: var(--pure-white);
-  text-align: center;
 }
 
 @media (max-width: 768px) {

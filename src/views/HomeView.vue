@@ -5,6 +5,7 @@ import HeroPlayer from '../components/media/HeroPlayer.vue'
 import StreamList from '../components/media/StreamList.vue'
 import LatestVod from '../components/media/LatestVod.vue'
 import RegulaminPopup from '../components/RegulaminPopup.vue'
+import { pluralVideos } from '../utils/format'
 import { useStreamStore } from '../stores/streamStore'
 
 const route = useRoute()
@@ -129,14 +130,15 @@ const faqItems = [
               :alt="cat.name"
               class="cat-img"
             />
-            <span v-else class="cat-fallback">iTVT</span>
+            <span v-else class="cat-fallback">{{ cat.name }}</span>
           </div>
           <span class="cat-name">{{ cat.name }}</span>
+          <span class="cat-count">{{ pluralVideos(store.itemsByCategory(cat.name).length) }}</span>
         </router-link>
 
         <router-link to="/category/other" class="category-card">
           <div class="cat-thumb">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="var(--pure-white)" stroke="var(--pure-white)" stroke-width="2">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="rgba(255,255,255,0.35)" stroke="rgba(255,255,255,0.35)" stroke-width="2" aria-hidden="true">
               <circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/><circle cx="4" cy="12" r="2"/>
             </svg>
           </div>
@@ -261,24 +263,24 @@ main {
 
 .category-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px 16px;
 }
 
 .category-card {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-md);
-  background: var(--primary-dark);
-  border-radius: var(--radius);
+  align-items: flex-start;
+  gap: 4px;
   text-decoration: none;
-  transition: filter 0.2s;
 }
 
-.category-card:hover {
-  filter: brightness(1.1);
+.category-card:hover .cat-thumb {
+  border-color: #555;
+}
+
+.category-card:hover .cat-name {
+  text-decoration: underline;
 }
 
 .cat-thumb {
@@ -287,9 +289,12 @@ main {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--secondary-dark);
-  border-radius: calc(var(--radius) - 2px);
+  margin-bottom: 6px;
+  background: radial-gradient(120% 120% at 20% 10%, #2a1416 0%, var(--secondary-dark) 60%, var(--primary-dark) 100%);
+  border: 1px solid #2a282c;
+  border-radius: 10px;
   overflow: hidden;
+  transition: border-color 0.2s;
 }
 
 .cat-img {
@@ -303,17 +308,24 @@ main {
 }
 
 .cat-fallback {
-  font-size: 28px;
+  max-width: 100%;
+  padding: 12px;
+  font-size: 24px;
   font-weight: 700;
-  color: #0EA5E9;
-  letter-spacing: 2px;
+  line-height: 1.15;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.12);
 }
 
 .cat-name {
   font-size: var(--channel-title-size);
   font-weight: 600;
   color: var(--pure-white);
-  text-align: center;
+}
+
+.cat-count {
+  font-size: 13px;
+  color: #9A9AA3;
 }
 
 /* Section spacer */

@@ -12,3 +12,10 @@ export function formatDuration(seconds?: number): string {
   const mm = h ? String(m).padStart(2, '0') : String(m)
   return `${h ? h + ':' : ''}${mm}:${String(s).padStart(2, '0')}`
 }
+
+/** „1 nagranie”, „3 nagrania”, „12 nagrań” */
+export function pluralVideos(n: number): string {
+  const last = n % 10
+  const word = n === 1 ? 'nagranie' : last >= 2 && last <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'nagrania' : 'nagrań'
+  return `${n} ${word}`
+}
