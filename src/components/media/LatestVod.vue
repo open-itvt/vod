@@ -3,7 +3,7 @@ import { useRoute } from 'vue-router'
 import type { VodItem } from '../../stores/streamStore'
 import { cleanTitle, formatDuration } from '../../utils/format'
 
-defineProps<{ items: VodItem[] }>()
+defineProps<{ items: VodItem[]; loading?: boolean }>()
 
 const route = useRoute()
 
@@ -18,7 +18,14 @@ function formatDate(releaseTime: number): string {
 </script>
 
 <template>
-  <div class="latest-grid">
+  <div v-if="loading" class="latest-grid" role="status" aria-busy="true" aria-label="Ładowanie nagrań">
+    <div v-for="n in 3" :key="n" class="latest-card">
+      <div class="latest-thumb skeleton" />
+      <div class="latest-skeleton-line skeleton" style="width: 85%" />
+      <div class="latest-skeleton-line skeleton" style="width: 50%" />
+    </div>
+  </div>
+  <div v-else class="latest-grid">
     <router-link v-for="item in items" :key="item.claimId" :to="link(item)" class="latest-card">
       <div class="latest-thumb-wrap">
         <img :src="item.thumbnailUrl" :alt="cleanTitle(item.title)" class="latest-thumb skeleton" loading="lazy" />
@@ -47,6 +54,11 @@ function formatDate(releaseTime: number): string {
   flex-direction: column;
   gap: 6px;
   text-decoration: none;
+}
+
+.latest-skeleton-line {
+  height: 13px;
+  border-radius: 6px;
 }
 
 .latest-thumb-wrap {

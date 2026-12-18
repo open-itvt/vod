@@ -73,7 +73,10 @@ function switchTo(index: number) {
 
 <template>
   <section class="hero">
-    <div v-if="!store.channels.length && store.epgLoading" class="hero-skeleton skeleton" role="status" aria-busy="true" aria-label="Ładowanie kanałów" />
+    <div v-if="!store.channels.length && store.epgLoading" class="hero-skeleton-row" role="status" aria-busy="true" aria-label="Ładowanie kanałów">
+      <div class="hero-skeleton skeleton" />
+      <div class="hero-skeleton hero-skeleton--aside skeleton" />
+    </div>
     <div v-if="currentChannel" class="carousel-wrap">
       <button v-if="store.channels.length > 1" class="carousel-arrow carousel-arrow--left" aria-label="Poprzedni" @click="goPrev">‹</button>
 
@@ -133,7 +136,13 @@ function switchTo(index: number) {
   width: 100%;
 }
 
+.hero-skeleton-row {
+  display: flex;
+  gap: 16px;
+}
+
 .hero-skeleton {
+  flex: 2 1 0;
   height: 330px;
   border-radius: 12px;
   border: 1px solid #2a282c;
@@ -362,6 +371,14 @@ function switchTo(index: number) {
 }
 
 @media (max-width: 900px) {
+  .hero-skeleton-row {
+    flex-direction: column;
+  }
+
+  .hero-skeleton {
+    flex: none;
+  }
+
   .carousel {
     flex-direction: column;
   }
@@ -416,5 +433,18 @@ function switchTo(index: number) {
 .hero-btn {
   padding: 10px 20px;
   font-size: 14px;
+}
+.hero-skeleton--aside {
+  flex: 1 1 0;
+}
+
+@media (max-width: 768px) {
+  .hero-skeleton {
+    height: 264px;
+  }
+
+  .hero-skeleton--aside {
+    height: 140px;
+  }
 }
 </style>

@@ -130,9 +130,9 @@ export const useStreamStore = defineStore('stream', () => {
   const channels = ref<Channel[]>([])
   const rawEpg = ref<ApiEpgChannel[]>([])
   const vodItems = ref<VodItem[]>([])
-  const vodLoading = ref(false)
+  const vodLoading = ref(true)
   const vodError = ref<string | null>(null)
-  const epgLoading = ref(false)
+  const epgLoading = ref(true)
 
   const searchQuery = ref('')
 

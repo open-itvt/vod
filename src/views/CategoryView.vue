@@ -98,6 +98,12 @@ function goToItem(item: { programSlug: string; part: number }) {
 
       <p class="item-count">Liczba wyników: {{ items.length }}</p>
 
+      <div v-if="store.vodLoading && !items.length" class="items-grid" role="status" aria-busy="true" aria-label="Ładowanie nagrań">
+        <div v-for="n in 8" :key="n" class="item-card">
+          <div class="item-thumb skeleton" />
+        </div>
+      </div>
+
       <div class="items-grid">
         <article
           v-for="item in items"
@@ -122,7 +128,7 @@ function goToItem(item: { programSlug: string; part: number }) {
         </article>
       </div>
 
-      <p v-if="!items.length" class="empty">Brak wyników</p>
+      <p v-if="!items.length && !store.vodLoading" class="empty">Brak wyników</p>
     </template>
 
     <template v-else-if="isOther">

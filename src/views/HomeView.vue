@@ -109,9 +109,9 @@ const faqItems = [
     <h2 class="section-heading">Kanały TV</h2>
     <StreamList />
 
-    <section id="najnowsze" v-if="latestVod.length" class="categories-section">
+    <section id="najnowsze" v-if="latestVod.length || store.vodLoading" class="categories-section">
       <h2 class="section-heading">Najnowsze VOD</h2>
-      <LatestVod :items="latestVod" />
+      <LatestVod :items="latestVod" :loading="store.vodLoading && !latestVod.length" />
     </section>
 
     <section id="kategorie" v-if="store.categories.length" class="categories-section">
@@ -133,7 +133,7 @@ const faqItems = [
             <span v-else class="cat-fallback">{{ cat.name }}</span>
           </div>
           <span class="cat-name">{{ cat.name }}</span>
-          <span class="cat-count">{{ pluralVideos(store.itemsByCategory(cat.name).length) }}</span>
+          <span v-if="!store.vodLoading" class="cat-count">{{ pluralVideos(store.itemsByCategory(cat.name).length) }}</span>
         </router-link>
 
         <router-link to="/category/other" class="category-card">
