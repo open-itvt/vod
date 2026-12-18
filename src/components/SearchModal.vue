@@ -291,10 +291,11 @@ kbd {
 .sm-group-title {
   margin: 0;
   padding: 8px 8px 6px;
-  font-size: 12px;
+  font-family: var(--font-family);
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: #9A9AA3;
 }
 
