@@ -7,6 +7,7 @@ import BaseButton from '../common/BaseButton.vue'
 const router = useRouter()
 const route = useRoute()
 const store = useStreamStore()
+// główny kanał: pierwszy z listy (przełączania kanałów nie ma — kanały są poniżej)
 const currentIndex = ref(0)
 const openUnavailablePopup = inject<() => void>('openUnavailablePopup')
 
@@ -55,20 +56,6 @@ function goLive(channel: any) {
   }
   router.push('/live/' + channel.name + '?ref=' + encodeURIComponent(route.fullPath))
 }
-
-function goPrev() {
-  const len = store.channels.length
-  currentIndex.value = (currentIndex.value - 1 + len) % len
-}
-
-function goNext() {
-  const len = store.channels.length
-  currentIndex.value = (currentIndex.value + 1) % len
-}
-
-function switchTo(index: number) {
-  currentIndex.value = index
-}
 </script>
 
 <template>
@@ -78,7 +65,6 @@ function switchTo(index: number) {
       <div class="hero-skeleton hero-skeleton--aside skeleton" />
     </div>
     <div v-if="currentChannel" class="carousel-wrap">
-      <button v-if="store.channels.length > 1" class="carousel-arrow carousel-arrow--left" aria-label="Poprzedni" @click="goPrev">‹</button>
 
       <div class="carousel carousel-desktop">
         <article :key="currentChannel.id" class="card-wrap center" @click="goLive(currentChannel)">
@@ -116,17 +102,6 @@ function switchTo(index: number) {
         </aside>
       </div>
 
-      <button v-if="store.channels.length > 1" class="carousel-arrow carousel-arrow--right" aria-label="Następny" @click="goNext">›</button>
-    </div>
-    <div v-if="store.channels.length > 1" class="dots">
-      <button
-        v-for="(_, i) in store.channels"
-        :key="i"
-        class="dot"
-        :class="{ active: i === currentIndex }"
-        :aria-label="'Kanał ' + (i + 1)"
-        @click="switchTo(i)"
-      />
     </div>
   </section>
 </template>
@@ -335,49 +310,10 @@ function switchTo(index: number) {
   color: #9A9AA3;
 }
 
-.dots {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-sm);
-  margin-top: var(--space-md);
-}
 
-.carousel-arrow {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid var(--light-grey);
-  background: transparent;
-  color: var(--pure-white);
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
-}
 
-.carousel-arrow:hover {
-  background: var(--highlight-red);
-  border-color: var(--highlight-red);
-}
 
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: none;
-  background: #555;
-  cursor: pointer;
-  padding: 0;
-  transition: background 0.2s;
-}
 
-.dot.active {
-  background: var(--highlight-red);
-}
 
 @media (max-width: 900px) {
   .hero-skeleton-row {
@@ -402,9 +338,6 @@ function switchTo(index: number) {
     gap: 0;
   }
 
-  .carousel-arrow {
-    display: none;
-  }
 
   .card-body {
     min-height: 264px;
