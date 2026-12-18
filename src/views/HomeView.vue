@@ -337,6 +337,7 @@ main {
 
 /* Timeline (Prywatność) */
 .timeline-section {
+  margin-top: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: var(--space-md);

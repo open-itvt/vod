@@ -51,23 +51,22 @@ function handleAccept() {
   bottom: 0;
   z-index: 99999;
   display: flex;
-  justify-content: center;
-  padding: var(--space-md);
+  padding: 0;
   pointer-events: none;
 }
 
 .popup-card {
   pointer-events: auto;
   width: 100%;
-  max-width: 760px;
   display: flex;
   align-items: center;
-  gap: var(--space-md);
-  padding: 12px 12px 12px 18px;
+  gap: var(--space-lg);
+  padding: 12px var(--space-lg);
   background: #0C0C0E;
-  border: 1px solid #2a282c;
-  border-radius: 12px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  border: none;
+  border-top: 1px solid #2a282c;
+  border-radius: 0;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.4);
 }
 
 .popup-title {
@@ -88,6 +87,7 @@ function handleAccept() {
 
 .popup-btn {
   flex: none;
+  margin-left: auto;
   height: 36px;
   padding: 0 18px;
   border: none;
