@@ -90,7 +90,7 @@ function goLive(channel: any) {
         </article>
 
         <aside class="hero-upcoming">
-          <h2 class="hero-upcoming-title">Dzisiaj też na {{ currentChannel.title.toUpperCase() }}</h2>
+          <h2 class="hero-upcoming-title">Dzisiaj też na {{ currentChannel.title }}</h2>
           <p v-if="!upcoming.length" class="hero-upcoming-empty">Brak zaplanowanych programów na dziś.</p>
           <div v-for="p in upcoming" :key="p.id" class="hero-upcoming-item">
             <span class="hero-upcoming-time">{{ hhmm(p.start) }}</span>
@@ -265,10 +265,11 @@ function goLive(channel: any) {
 
 .hero-upcoming-title {
   margin: 0 0 8px;
-  font-size: 12px;
+  font-family: var(--font-family);
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--light-grey);
+  letter-spacing: 0;
+  color: var(--pure-white);
 }
 
 .hero-upcoming-empty {
@@ -367,7 +368,7 @@ function goLive(channel: any) {
   }
 
   .hero-upcoming-title {
-    font-size: 12px;
+    font-size: 14px;
     margin-bottom: 6px;
   }
 }
