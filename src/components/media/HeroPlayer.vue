@@ -134,7 +134,7 @@ function switchTo(index: number) {
 }
 
 .hero-skeleton {
-  height: 300px;
+  height: 330px;
   border-radius: 12px;
   border: 1px solid #2a282c;
 }
@@ -171,7 +171,7 @@ function switchTo(index: number) {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 300px;
+  min-height: 330px;
   overflow: hidden;
   border-radius: 12px;
   transition: border-color 0.2s;
@@ -381,7 +381,7 @@ function switchTo(index: number) {
   }
 
   .card-body {
-    min-height: 240px;
+    min-height: 264px;
   }
 
   .card-info {
