@@ -93,7 +93,7 @@ function switchTo(index: number) {
               </div>
               <h1 class="card-event">{{ currentChannel.programName }}</h1>
               <p v-if="programDescription" class="card-desc">{{ programDescription }}</p>
-              <div v-if="currentChannel.progress > 0" class="card-progress">
+              <div v-if="currentChannel.progress > 0 && !currentProgram?._virtual" class="card-progress">
                 <span>{{ startLabel }}</span>
                 <div class="progress-bar"><div class="progress-fill" :style="{ width: currentChannel.progress + '%' }" /></div>
                 <span>{{ currentChannel.endLabel }}<template v-if="minutesLeft"> · do końca {{ minutesLeft }}</template></span>
@@ -103,8 +103,9 @@ function switchTo(index: number) {
           </div>
         </article>
 
-        <aside v-if="upcoming.length" class="hero-upcoming">
+        <aside class="hero-upcoming">
           <h2 class="hero-upcoming-title">Dzisiaj też na {{ currentChannel.title.toUpperCase() }}</h2>
+          <p v-if="!upcoming.length" class="hero-upcoming-empty">Brak zaplanowanych programów na dziś.</p>
           <div v-for="p in upcoming" :key="p.id" class="hero-upcoming-item">
             <span class="hero-upcoming-time">{{ hhmm(p.start) }}</span>
             <div class="hero-upcoming-text">
@@ -293,6 +294,14 @@ function switchTo(index: number) {
   font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--light-grey);
+}
+
+.hero-upcoming-empty {
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid #2a282c;
+  font-size: 13px;
+  color: #9A9AA3;
 }
 
 .hero-upcoming-item {
