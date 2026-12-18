@@ -180,7 +180,7 @@ watch(
                     <span v-if="e.duration" class="sm-duration">{{ e.duration }}</span>
                   </div>
                   <div v-else class="sm-thumb-wrap sm-thumb-wrap--live">
-                    <span class="sm-live">NA ŻYWO</span>
+                    <span class="sm-thumb-name" aria-hidden="true">{{ e.title }}</span>
                   </div>
                   <div class="sm-text">
                     <span class="sm-title"><template v-for="(p, i) in parts(e.title)" :key="i"><mark v-if="p.m">{{ p.t }}</mark><template v-else>{{ p.t }}</template></template></span>
@@ -350,14 +350,16 @@ kbd {
   font-weight: 600;
 }
 
-.sm-live {
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: var(--highlight-red);
-  color: var(--pure-white);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+.sm-thumb-name {
+  max-width: 100%;
+  padding: 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sm-text {
