@@ -126,6 +126,17 @@ function mapEpgToChannel(epg: ApiEpgChannel, now: Date = new Date()): Channel {
   }
 }
 
+// Szkielet ładowania ma być widoczny choć chwilę, nawet gdy API odpowie od razu (bez migotania)
+const MIN_SKELETON_MS = 500
+let firstLoad = true
+function minSkeleton(): Promise<void> {
+  if (!firstLoad) return Promise.resolve()
+  return new Promise(resolve => setTimeout(() => {
+    firstLoad = false
+    resolve()
+  }, MIN_SKELETON_MS))
+}
+
 export const useStreamStore = defineStore('stream', () => {
   const channels = ref<Channel[]>([])
   const rawEpg = ref<ApiEpgChannel[]>([])
@@ -183,7 +194,8 @@ export const useStreamStore = defineStore('stream', () => {
     vodLoading.value = true
     vodError.value = null
     try {
-      vodItems.value = await fetchChannelVideos()
+      const [items] = await Promise.all([fetchChannelVideos(), minSkeleton()])
+      vodItems.value = items
     } catch (err: any) {
       vodError.value = err?.message || 'Failed to load VODs'
     } finally {
@@ -194,7 +206,7 @@ export const useStreamStore = defineStore('stream', () => {
   async function loadEpg() {
     epgLoading.value = true
     try {
-      const epg = await fetchEpgChannels()
+      const [epg] = await Promise.all([fetchEpgChannels(), minSkeleton()])
       rawEpg.value = epg
       channels.value = epg.map(c => mapEpgToChannel(c))
       startProgressTimer()
