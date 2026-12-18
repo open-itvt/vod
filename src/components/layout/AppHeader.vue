@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { watch, ref } from 'vue'
+import { watch, ref, onMounted, onBeforeUnmount } from 'vue'
+import SearchModal from '../SearchModal.vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useStreamStore } from '../../stores/streamStore'
 
@@ -12,7 +13,23 @@ let debounceTimer: ReturnType<typeof setTimeout> | null = null
 
 const searchOpen = ref(false)
 const menuOpen = ref(false)
-const searchInput = ref('')
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+
+// Ctrl/⌘ + K albo „/” (poza polami tekstowymi) otwiera wyszukiwarkę
+function onKey(e: KeyboardEvent) {
+  const el = e.target as HTMLElement | null
+  const typing = !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault()
+    searchOpen.value = true
+  } else if (e.key === '/' && !typing) {
+    e.preventDefault()
+    searchOpen.value = true
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', onKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 watch(() => store.searchQuery, (query) => {
   if (debounceTimer) clearTimeout(debounceTimer)
@@ -31,12 +48,6 @@ watch(() => store.searchQuery, (query) => {
     router.push(target)
   }, 300)
 })
-
-function doSearch(query: string) {
-  if (!query.trim()) return
-  store.searchQuery = query
-  searchOpen.value = false
-}
 
 // strzałka „Powrót” w nagłówku (strona /live): wyjście z playera do poprzedniej strony
 function goBack() {
@@ -63,11 +74,17 @@ function closeMenu() {
         <path d="M21 21l-4.35-4.35"/>
       </svg>
       <input
-        v-model="store.searchQuery"
+        :value="store.searchQuery"
         class="search"
         type="text"
+        readonly
         placeholder="Szukaj, swoich ulubionych programów"
+        aria-haspopup="dialog"
+        @click="searchOpen = true"
+        @keydown.enter.prevent="searchOpen = true"
+        @keydown.space.prevent="searchOpen = true"
       />
+      <kbd class="search-kbd" aria-hidden="true">{{ isMac ? '⌘K' : 'Ctrl K' }}</kbd>
     </div>
 
     <button class="mobile-search-btn" @click="searchOpen = true" aria-label="Szukaj">
@@ -85,7 +102,7 @@ function closeMenu() {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
         Kategorie
       </router-link>
-      <router-link class="nav-link" to="/#prywatnosc">
+      <router-link v-if="route.name !== 'live'" class="nav-link" to="/#prywatnosc">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         Prywatność
       </router-link>
@@ -93,7 +110,7 @@ function closeMenu() {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>
         Aplikacje
       </router-link>
-      <router-link class="nav-link" to="/#faq">
+      <router-link v-if="route.name !== 'live'" class="nav-link" to="/#faq">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         FAQ
       </router-link>
@@ -104,27 +121,7 @@ function closeMenu() {
     </button>
   </header>
 
-  <!-- Mobile search popup -->
-  <Teleport to="body">
-    <Transition name="search">
-      <div v-if="searchOpen" class="search-overlay" @click.self="searchOpen = false">
-        <div class="search-popup">
-          <input
-            ref="mobileSearchInput"
-            v-model="searchInput"
-            class="search-popup-input"
-            type="text"
-            placeholder="Szukaj, swoich ulubionych programów"
-            @keydown.enter="doSearch(searchInput)"
-          />
-          <div class="search-popup-actions">
-            <button class="search-popup-btn primary" @click="doSearch(searchInput)">Szukaj</button>
-            <button class="search-popup-btn" @click="searchOpen = false">Anuluj</button>
-          </div>
-        </div>
-      </div>
-    </Transition>
-  </Teleport>
+  <SearchModal :open="searchOpen" @close="searchOpen = false" />
 
   <!-- Mobile menu drawer -->
   <Teleport to="body">
@@ -229,6 +226,25 @@ function closeMenu() {
   outline: none;
 }
 
+.search {
+  cursor: pointer;
+  padding-right: 64px;
+}
+
+.search-kbd {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  padding: 2px 6px;
+  border: 1px solid #3a373d;
+  border-radius: 5px;
+  color: var(--light-grey);
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
 .search::placeholder {
   color: var(--light-grey);
 }
@@ -268,99 +284,6 @@ function closeMenu() {
   color: var(--pure-white);
   cursor: pointer;
   padding: 4px;
-}
-
-/* Search popup (mobile) */
-.search-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 15, 17, 0.95);
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 80px;
-  z-index: 10000;
-}
-
-.search-popup {
-  width: 90%;
-  max-width: 400px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
-
-.search-popup-input {
-  width: 100%;
-  padding: 14px 16px;
-  background: var(--secondary-dark);
-  border: none;
-  border-radius: var(--radius);
-  color: var(--pure-white);
-  font-family: var(--font-family);
-  font-size: 16px;
-  outline: none;
-}
-
-.search-popup-input::placeholder {
-  color: var(--light-grey);
-}
-
-.search-popup-actions {
-  display: flex;
-  gap: var(--space-sm);
-}
-
-.search-popup-btn {
-  flex: 1;
-  padding: 12px;
-  border-radius: var(--radius);
-  border: 1px solid var(--light-grey);
-  background: transparent;
-  color: var(--light-grey);
-  font-family: var(--font-family);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.search-popup-btn.primary {
-  background: var(--highlight-red);
-  border-color: var(--highlight-red);
-  color: var(--pure-white);
-}
-
-.search-popup-btn.primary:hover {
-  filter: brightness(0.85);
-}
-
-/* Search popup transition */
-.search-enter-active {
-  transition: opacity 0.25s ease;
-}
-
-.search-leave-active {
-  transition: opacity 0.15s ease;
-}
-
-.search-enter-from,
-.search-leave-to {
-  opacity: 0;
-}
-
-.search-enter-active .search-popup {
-  transition: transform 0.25s ease, opacity 0.25s ease;
-}
-
-.search-leave-active .search-popup {
-  transition: transform 0.15s ease, opacity 0.15s ease;
-}
-
-.search-enter-from .search-popup,
-.search-leave-to .search-popup {
-  transform: translateY(-20px);
-  opacity: 0;
 }
 
 /* Menu drawer (mobile) */

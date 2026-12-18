@@ -1,12 +1,28 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
-defineProps<{
+const props = defineProps<{
   videoName: string
   claimId: string
+  /** `itvt` = nagranie z własnego serwera VOD, gra w web-playerze (wszystkie jakości); domyślnie Odysee */
+  source?: 'odysee' | 'itvt'
 }>()
 
+const PLAYER_ORIGIN = 'https://player-itv.itvt.xyz'
+
 const loaded = ref(false)
+
+// Kolor akcentu playera = czerwień iVOD (jak w LiveView).
+function accentHex(): string {
+  const v = getComputedStyle(document.documentElement).getPropertyValue('--highlight-red').trim()
+  return /^#[0-9a-f]{6}$/i.test(v) ? v.slice(1) : 'A81414'
+}
+
+const embedUrl = computed(() =>
+  props.source === 'itvt'
+    ? `${PLAYER_ORIGIN}/vod/${encodeURIComponent(props.claimId)}?accent=${accentHex()}`
+    : `https://odysee.com/$/embed/${props.videoName}/${props.claimId}`,
+)
 </script>
 
 <template>
@@ -15,7 +31,7 @@ const loaded = ref(false)
     <iframe
       width="100%"
       height="100%"
-      :src="`https://odysee.com/$/embed/${videoName}/${claimId}`"
+      :src="embedUrl"
       class="odysee-iframe"
       :class="{ loaded }"
       allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"

@@ -5,7 +5,7 @@ const emit = defineEmits<{ done: [] }>()
 
 const showPopup = ref(false)
 const COOKIE_NAME = 'iVodRel'
-const COOKIE_VALUE = '1.0.0'
+const COOKIE_VALUE = '1.2.0'
 
 function getCookie(name: string): string | null {
   const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'))
@@ -20,6 +20,8 @@ function setCookie(name: string, value: string, days: number) {
 onMounted(() => {
   if (getCookie(COOKIE_NAME) !== COOKIE_VALUE) {
     showPopup.value = true
+  } else {
+    emit('done') // modal już widziany: od razu pokaż pasek cookies (jeśli jeszcze nie zaakceptowany)
   }
 })
 
@@ -36,69 +38,62 @@ function handleClose() {
       <div v-if="showPopup" class="welcome-overlay">
         <div class="welcome-card">
           <div class="welcome-badge">Nowość</div>
-          <h1 class="welcome-title">Witaj w nowej aplikacji iVOD!</h1>
+          <h1 class="welcome-title">Nowy wygląd iVOD!</h1>
           <p class="welcome-sub">
-            Od teraz będziesz mieć łatwiejszy dostęp do treści na żądanie (VOD) wraz z integracją z Odysee.
+            Przeprojektowaliśmy stronę główną i kategorie, a nagrania iTVT obejrzysz teraz we wbudowanym odtwarzaczu.
           </p>
 
           <div class="welcome-features">
             <div class="feature">
-              <div class="feature-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              </div>
+              <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
               <div class="feature-text">
-                <strong>VOD na żądanie</strong>
-                <span>Oglądaj nagrania programów z kanałów iTVT Group w dowolnym momencie</span>
+                <strong>Nowy układ strony</strong>
+                <span>Kanał na żywo z ramówką dnia, karty kanałów i czytelniejsze kategorie</span>
               </div>
             </div>
             <div class="feature">
-              <div class="feature-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-              </div>
+              <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
               <div class="feature-text">
-                <strong>Integracja z Odysee</strong>
-                <span>Treści VOD pobierane bezpośrednio z platformy Odysee — zawsze aktualne</span>
+                <strong>Ramówka pod ręką</strong>
+                <span>Zobacz, co leci teraz i co będzie dalej na kanale</span>
               </div>
             </div>
             <div class="feature">
-              <div class="feature-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              </div>
+              <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></div>
               <div class="feature-text">
-                <strong>Kanały TV na żywo</strong>
-                <span>Oglądaj transmisje z naszych kanałów na żywo</span>
+                <strong>Wybór jakości obrazu</strong>
+                <span>720p, 480p i 240p — dopasuj do swojego łącza</span>
               </div>
             </div>
             <div class="feature">
-              <div class="feature-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
-              </div>
+              <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
               <div class="feature-text">
-                <strong>Wyszukiwarka treści</strong>
-                <span>Szybkie znajdowanie ulubionych programów i kanałów</span>
+                <strong>VOD iTVT w naszym odtwarzaczu</strong>
+                <span>Nagrania z kanałów iTVT Poland Group bez przejścia na Odysee</span>
               </div>
             </div>
             <div class="feature">
-              <div class="feature-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
-              </div>
+              <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg></div>
               <div class="feature-text">
-                <strong>Kategorie i playlisty</strong>
-                <span>Treści posegregowane w kategoriach</span>
+                <strong>Kategorie z filtrem</strong>
+                <span>Sortowanie po nazwie i dacie, czas trwania na miniaturach</span>
+              </div>
+            </div>
+            <div class="feature">
+              <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+              <div class="feature-text">
+                <strong>Płynniejsze ładowanie</strong>
+                <span>Szkielety zamiast pustych miejsc i automatyczne wznawianie po zerwaniu</span>
               </div>
             </div>
           </div>
 
-          <div class="welcome-optimizations">
-            <h3 class="opt-title">Optymalizacje</h3>
-            <ul class="opt-list">
-              <li>Szybkie ładowanie — strona uruchamia się w ułamku sekundy</li>
-              <li>Tryb ciemny — przyjazny dla oczu interfejs przez cały dzień</li>
-              <li>Responsywność — w pełni działająca wersja mobilna i desktopowa</li>
-              <li>Cache danych VOD — aktualizacja co 12 godzin bez spowalniania aplikacji</li>
-              <li>Lekka i nowoczesna technologia Vite + Vue 3 + Pinia</li>
-            </ul>
-          </div>
+          <ul class="welcome-chips" aria-label="Dodatkowo">
+              <li class="chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Tryb ciemny</span></li>
+              <li class="chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Telefon i komputer</span></li>
+              <li class="chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Wyszukiwarka</span></li>
+              <li class="chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg><span>Zostawiliśmy wsparcie Odysee</span></li>
+              </ul>
 
           <button class="welcome-btn" @click="handleClose">Rozumiem, zaczynajmy!</button>
         </div>
@@ -125,7 +120,7 @@ function handleClose() {
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--radius);
   padding: var(--space-lg);
-  max-width: 560px;
+  max-width: 680px;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -161,8 +156,8 @@ function handleClose() {
 }
 
 .welcome-features {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-md);
   padding: var(--space-md) 0;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -204,31 +199,35 @@ function handleClose() {
   line-height: 1.5;
 }
 
-.welcome-optimizations {
+.welcome-chips {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.opt-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--pure-white);
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.opt-list {
-  margin: 0;
-  padding-left: var(--space-md);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.opt-list li {
-  font-size: var(--meta-size);
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid #2a282c;
+  border-radius: 16px;
+  background: var(--primary-dark);
   color: var(--light-grey);
-  line-height: 1.5;
+  font-size: 13px;
+}
+
+.chip svg {
+  color: var(--highlight-red);
+}
+
+@media (max-width: 560px) {
+  .welcome-features {
+    grid-template-columns: 1fr;
+  }
 }
 
 .welcome-btn {

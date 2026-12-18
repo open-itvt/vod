@@ -43,52 +43,59 @@ function handleAccept() {
 </template>
 
 <style scoped>
+/* Mały pasek na dole zamiast okna na środku ekranu */
 .popup-overlay {
   position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.7);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 99999;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100000;
-  padding: var(--space-md);
+  padding: 0;
+  pointer-events: none;
 }
 
 .popup-card {
-  background: var(--secondary-dark);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--radius);
-  padding: var(--space-lg);
-  max-width: 420px;
+  pointer-events: auto;
   width: 100%;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  text-align: center;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: 12px var(--space-lg);
+  background: #0C0C0E;
+  border: none;
+  border-top: 1px solid #2a282c;
+  border-radius: 0;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.4);
 }
 
 .popup-title {
-  font-size: var(--h2-size);
-  font-weight: 700;
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--pure-white);
   margin: 0;
 }
 
 .popup-body {
-  font-size: var(--program-desc-size);
+  flex: 1;
+  font-size: 13px;
   color: var(--light-grey);
   margin: 0;
-  line-height: 1.6;
+  line-height: 1.45;
 }
 
 .popup-btn {
-  padding: 12px 24px;
+  flex: none;
+  margin-left: auto;
+  height: 36px;
+  padding: 0 18px;
   border: none;
-  border-radius: var(--radius);
+  border-radius: 8px;
   background: var(--highlight-red);
   color: var(--pure-white);
   font-family: var(--font-family);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: filter 0.2s;
@@ -98,14 +105,41 @@ function handleAccept() {
   filter: brightness(0.85);
 }
 
-/* Transition */
-.popup-enter-active,
-.popup-leave-active {
-  transition: opacity 0.3s ease;
+@media (max-width: 640px) {
+  .popup-card {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 12px 14px;
+  }
+
+  .popup-body {
+    flex-basis: 100%;
+    order: 2;
+  }
+
+  .popup-title {
+    flex: 1;
+    order: 1;
+  }
+
+  .popup-btn {
+    order: 1;
+  }
 }
 
-.popup-enter-from,
+/* Przy pojawieniu bez animacji, po zamknięciu pasek zjeżdża w dół */
+.popup-leave-active {
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
 .popup-leave-to {
+  transform: translateY(100%);
   opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup-leave-active {
+    transition: none;
+  }
 }
 </style>

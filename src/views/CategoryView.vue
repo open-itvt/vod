@@ -3,11 +3,13 @@ import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStreamStore } from '../stores/streamStore'
 import { groupCategories } from '../utils/groupCategories'
+import { cleanTitle, formatDuration, hideBrokenImage, pluralVideos } from '../utils/format'
 
 const route = useRoute()
 const router = useRouter()
 const store = useStreamStore()
 
+const catFilter = ref('all')
 const sortBy = ref<'name' | 'date'>('name')
 const sortDir = ref<'asc' | 'desc'>('asc')
 
@@ -42,7 +44,7 @@ const items = computed(() => {
   if (!category.value) return []
 
   let results = isAll.value
-    ? store.vodItems.map(v => ({ ...v, type: 'vod' as const }))
+    ? (catFilter.value === 'all' ? store.vodItems : store.itemsByCategory(catFilter.value)).map(v => ({ ...v, type: 'vod' as const }))
     : group.value
       ? [...new Map(group.value.members.flatMap(m => store.itemsByCategory(m.name)).map(v => [v.id, v])).values()]
       : store.itemsByCategory(category.value.name)
@@ -95,7 +97,24 @@ function goToItem(item: { programSlug: string; part: number }) {
         </div>
       </div>
 
+      <div v-if="isAll" class="filter-chips" role="group" aria-label="Filtr kategorii">
+        <button class="chip" :class="{ active: catFilter === 'all' }" @click="catFilter = 'all'">Wszystkie</button>
+        <button
+          v-for="c in store.categories"
+          :key="c.slug"
+          class="chip"
+          :class="{ active: catFilter === c.name }"
+          @click="catFilter = c.name"
+        >{{ c.name }}</button>
+      </div>
+
       <p class="item-count">Liczba wyników: {{ items.length }}</p>
+
+      <div v-if="store.vodLoading && !items.length" class="items-grid" role="status" aria-busy="true" aria-label="Ładowanie nagrań">
+        <div v-for="n in 8" :key="n" class="item-card">
+          <div class="item-thumb skeleton" />
+        </div>
+      </div>
 
       <div class="items-grid">
         <article
@@ -105,20 +124,24 @@ function goToItem(item: { programSlug: string; part: number }) {
           @click="goToItem(item)"
         >
           <div class="item-card-body">
-            <img
-              :src="item.thumbnailUrl"
-              :alt="item.title"
-              class="item-thumb"
-              loading="lazy"
-            />
-            <h3 class="item-title">{{ item.title }}</h3>
-            <p class="item-program">{{ item.programName }}</p>
-            <span v-if="item.part" class="item-meta">Część {{ item.part }}</span>
+            <div class="item-thumb-wrap">
+              <img
+                :src="item.thumbnailUrl"
+                alt=""
+                class="item-thumb skeleton"
+                loading="lazy"
+                @error="hideBrokenImage"
+              />
+              <span v-if="item.part" class="item-part">Część {{ item.part }}</span>
+              <span v-if="item.duration" class="item-duration">{{ formatDuration(item.duration) }}</span>
+            </div>
+            <h3 class="item-title">{{ cleanTitle(item.title) }}</h3>
+            <p v-if="item.programName !== item.title" class="item-program">{{ cleanTitle(item.programName) }}</p>
           </div>
         </article>
       </div>
 
-      <p v-if="!items.length" class="empty">Brak wyników</p>
+      <p v-if="!items.length && !store.vodLoading" class="empty">Brak wyników</p>
     </template>
 
     <template v-else-if="isOther">
@@ -132,10 +155,10 @@ function goToItem(item: { programSlug: string; part: number }) {
           class="other-card"
         >
           <div class="other-thumb">
-            <span class="other-fallback">iTVT</span>
+            <span class="other-fallback">{{ g.name }}</span>
           </div>
           <span class="other-name">{{ g.name }}</span>
-          <span class="other-count">{{ countItems(g.members.map(m => m.name)) }} pozycji</span>
+          <span class="other-count">{{ pluralVideos(countItems(g.members.map(m => m.name))) }}</span>
         </router-link>
         <router-link
           v-for="cat in grouped.singles"
@@ -144,9 +167,10 @@ function goToItem(item: { programSlug: string; part: number }) {
           class="other-card"
         >
           <div class="other-thumb">
-            <span class="other-fallback">iTVT</span>
+            <span class="other-fallback">{{ cat.name }}</span>
           </div>
           <span class="other-name">{{ cat.name }}</span>
+          <span class="other-count">{{ pluralVideos(store.itemsByCategory(cat.name).length) }}</span>
         </router-link>
       </div>
       <p v-if="!otherCategories.length" class="empty">Brak innych kategorii</p>
@@ -183,24 +207,57 @@ function goToItem(item: { programSlug: string; part: number }) {
 .sort-group {
   display: flex;
   gap: 4px;
+  padding: 4px;
+  background: var(--secondary-dark);
+  border: 1px solid #2a282c;
+  border-radius: 10px;
 }
 
 .filter-btn {
-  padding: 6px 14px;
-  border: 1px solid var(--light-grey);
-  border-radius: var(--radius);
+  padding: 5px 14px;
+  border: none;
+  border-radius: 7px;
   background: transparent;
-  color: var(--light-grey);
+  color: var(--pure-white);
   font-family: var(--font-family);
   font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background 0.2s;
 }
 
 .filter-btn.active {
   background: var(--highlight-red);
-  border-color: var(--highlight-red);
   color: var(--pure-white);
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid #2a282c;
+  border-radius: 18px;
+  background: var(--secondary-dark);
+  color: var(--pure-white);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.chip:hover {
+  border-color: #555;
+}
+
+.chip.active {
+  border-color: var(--highlight-red);
+  background: #2a1416;
 }
 
 .item-count {
@@ -211,52 +268,85 @@ function goToItem(item: { programSlug: string; part: number }) {
 
 .items-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 24px 16px;
 }
 
 .item-card {
-  padding: var(--space-md);
-  background: var(--primary-dark);
-  border-radius: var(--radius);
   cursor: pointer;
-  transition: filter 0.2s;
-}
-
-.item-card:hover {
-  filter: brightness(1.1);
 }
 
 .item-card-body {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+}
+
+.item-thumb-wrap {
+  position: relative;
+  margin-bottom: 6px;
 }
 
 .item-thumb {
+  display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: calc(var(--radius) - 2px);
-  margin-bottom: var(--space-sm);
+  border-radius: 10px;
+  border: 1px solid #2a282c;
+  transition: border-color 0.2s;
+}
+
+.item-card:hover .item-thumb {
+  border-color: #555;
+}
+
+.item-card:hover .item-title {
+  text-decoration: underline;
+}
+
+.item-part {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  background: rgba(15, 15, 17, 0.7);
+  color: var(--pure-white);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.item-duration {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--pure-white);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .item-title {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
   color: var(--pure-white);
   margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .item-program {
-  font-size: var(--program-desc-size);
-  color: var(--light-grey);
+  font-size: 12px;
+  color: #9A9AA3;
   margin: 0;
-}
-
-.item-meta {
-  font-size: var(--meta-size);
-  color: var(--disabled-grey);
 }
 
 .back-link {
@@ -271,8 +361,8 @@ function goToItem(item: { programSlug: string; part: number }) {
 }
 
 .other-count {
-  font-size: var(--meta-size);
-  color: var(--disabled-grey);
+  font-size: 13px;
+  color: #9A9AA3;
 }
 
 .empty {
@@ -283,24 +373,25 @@ function goToItem(item: { programSlug: string; part: number }) {
 
 .other-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px 16px;
 }
 
 .other-card {
+  color: inherit;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-md);
-  background: var(--primary-dark);
-  border-radius: var(--radius);
+  align-items: flex-start;
+  gap: 4px;
   text-decoration: none;
-  transition: filter 0.2s;
 }
 
-.other-card:hover {
-  filter: brightness(1.1);
+.other-card:hover .other-thumb {
+  border-color: #555;
+}
+
+.other-card:hover .other-name {
+  text-decoration: underline;
 }
 
 .other-thumb {
@@ -309,27 +400,33 @@ function goToItem(item: { programSlug: string; part: number }) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--secondary-dark);
-  border-radius: calc(var(--radius) - 2px);
+  margin-bottom: 6px;
+  padding: 12px;
+  background: radial-gradient(120% 120% at 20% 10%, #2a1416 0%, var(--secondary-dark) 60%, var(--primary-dark) 100%);
+  border: 1px solid #2a282c;
+  border-radius: 10px;
+  transition: border-color 0.2s;
 }
 
 .other-fallback {
-  font-size: 24px;
+  max-width: 100%;
+  font-size: 22px;
   font-weight: 700;
-  color: #0EA5E9;
-  letter-spacing: 2px;
+  line-height: 1.15;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.12);
 }
 
 .other-name {
   font-size: var(--channel-title-size);
   font-weight: 600;
   color: var(--pure-white);
-  text-align: center;
 }
 
 @media (max-width: 768px) {
   .items-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
   }
 
   .other-grid {

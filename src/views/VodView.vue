@@ -36,7 +36,7 @@ function goBack() {
       <h1 class="vod-title">{{ item.title }}</h1>
       <p class="vod-meta">{{ item.programName }}<template v-if="item.part"> — Część {{ item.part }}</template></p>
       <div class="player-wrap">
-        <VodPlayer :video-name="item.videoName" :claim-id="item.claimId" />
+        <VodPlayer :video-name="item.videoName" :claim-id="item.claimId" :source="item.source" />
       </div>
       <p v-if="item.date" class="vod-date">Data emisji: {{ item.date }}</p>
     </template>

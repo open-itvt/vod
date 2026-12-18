@@ -7,10 +7,10 @@
   --disabled-grey: #555555;
 
   --font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  --h1-size: 32px;
-  --h2-size: 28px;
-  --h3-size: 22px;
-  --channel-title-size: 18px;
+  --h1-size: 28px;
+  --h2-size: 22px;
+  --h3-size: 20px;
+  --channel-title-size: 16px;
   --program-desc-size: 14px;
   --meta-size: 12px;
 
@@ -45,4 +45,20 @@ body {
     --h2-size: 20px;
     --space-lg: 16px;
   }
+}
+
+/* Szkielet ładowania (zamiast pustych miejsc i niezaładowanych miniatur) */
+.skeleton {
+  background: linear-gradient(90deg, #1b191c 0%, #28252b 50%, #1b191c 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
 }

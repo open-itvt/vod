@@ -7,31 +7,47 @@ import BaseButton from '../common/BaseButton.vue'
 const router = useRouter()
 const route = useRoute()
 const store = useStreamStore()
+// główny kanał: pierwszy z listy (przełączania kanałów nie ma — kanały są poniżej)
 const currentIndex = ref(0)
-const slideDir = ref<'left' | 'right'>('right')
 const openUnavailablePopup = inject<() => void>('openUnavailablePopup')
 
 const currentChannel = computed(() =>
   store.channels[currentIndex.value] ?? null
 )
 
-const visibleChannels = computed(() => {
-  const len = store.channels.length
-  if (len === 0) return []
-  const prev = store.channels[(currentIndex.value - 1 + len) % len]
-  const curr = store.channels[currentIndex.value]
-  const next = store.channels[(currentIndex.value + 1) % len]
-  return [prev, curr, next]
+// ramówka wybranego kanału (store trzyma ją w tej samej kolejności co kanały)
+const currentEpg = computed(() => store.rawEpg[currentIndex.value] ?? null)
+
+function hhmm(iso: string): string {
+  const d = new Date(iso)
+  return `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`
+}
+
+const currentProgram = computed(() => {
+  const now = Date.now()
+  return currentEpg.value?.epg?.find(p => new Date(p.start).getTime() <= now && new Date(p.end).getTime() > now) ?? null
 })
 
-function switchTo(index: number) {
-  const len = store.channels.length
-  let diff = index - currentIndex.value
-  if (diff > len / 2) diff -= len
-  if (diff < -len / 2) diff += len
-  slideDir.value = diff > 0 ? 'right' : 'left'
-  currentIndex.value = index
-}
+// reszta dzisiejszej ramówki: programy, które jeszcze się nie zaczęły i startują dziś (bez wypełniaczy)
+const upcoming = computed(() => {
+  const now = Date.now()
+  const today = new Date().toDateString()
+  return (currentEpg.value?.epg ?? [])
+    .filter(p => !p._virtual && new Date(p.start).getTime() > now && new Date(p.start).toDateString() === today)
+    .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())
+    .slice(0, 4)
+})
+
+const programDescription = computed(() => currentProgram.value?.description?.trim() || '')
+
+const startLabel = computed(() => (currentProgram.value ? hhmm(currentProgram.value.start) : ''))
+
+const minutesLeft = computed(() => {
+  const end = currentChannel.value?.programEnd
+  if (!end) return ''
+  const m = Math.max(0, Math.round((end - Date.now()) / 60000))
+  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`
+})
 
 function goLive(channel: any) {
   if (channel.name === 'itvt-now') {
@@ -40,87 +56,52 @@ function goLive(channel: any) {
   }
   router.push('/live/' + channel.name + '?ref=' + encodeURIComponent(route.fullPath))
 }
-
-function goPrev() {
-  const len = store.channels.length
-  const prev = (currentIndex.value - 1 + len) % len
-  slideDir.value = 'left'
-  currentIndex.value = prev
-}
-
-function goNext() {
-  const len = store.channels.length
-  const next = (currentIndex.value + 1) % len
-  slideDir.value = 'right'
-  currentIndex.value = next
-}
-
-function clickCard(channel: any, idx: number) {
-  if (idx === 1) {
-    goLive(channel)
-    return
-  }
-  if (idx === 0) goPrev()
-  else goNext()
-}
 </script>
 
 <template>
   <section class="hero">
-    <div class="carousel-wrap">
-      <button class="carousel-arrow carousel-arrow--left" aria-label="Poprzedni" @click="goPrev">‹</button>
+    <div v-if="!store.channels.length && store.epgLoading" class="hero-skeleton-row" role="status" aria-busy="true" aria-label="Ładowanie kanałów">
+      <div class="hero-skeleton skeleton" />
+      <div class="hero-skeleton hero-skeleton--aside skeleton" />
+    </div>
+    <div v-if="currentChannel" class="carousel-wrap">
 
-      <!-- Desktop 3-card carousel -->
       <div class="carousel carousel-desktop">
-        <article
-          v-for="(channel, idx) in visibleChannels"
-          :key="channel.id"
-          class="card-wrap"
-          :class="{ center: idx === 1 }"
-          @click="clickCard(channel, idx)"
-        >
-          <template v-if="idx === 1">
-            <div class="card-body card-body--center">
-              <span class="card-header-title">{{ channel.title }}</span>
-              <svg class="play-icon" width="48" height="48" viewBox="0 0 24 24" fill="var(--pure-white)">
-                <polygon points="6,3 20,12 6,21" />
-              </svg>
-              <BaseButton variant="primary" label="Watch live" />
-            </div>
-          </template>
-          <template v-else>
-            <div class="card-body card-body--side">
-              <span class="card-side-title">{{ channel.title }}</span>
-            </div>
-          </template>
-          <p class="card-event">{{ channel.programName }}</p>
-        </article>
-      </div>
-
-      <!-- Mobile single-card carousel -->
-      <div class="carousel carousel-mobile">
-        <article :key="currentChannel?.id" class="card-mobile" :class="'slide-' + slideDir">
-          <div class="card-body card-body--center" v-if="currentChannel">
-            <span class="card-header-title">{{ currentChannel.title }}</span>
-            <svg class="play-icon" width="48" height="48" viewBox="0 0 24 24" fill="var(--pure-white)">
+        <article :key="currentChannel.id" class="card-wrap center" @click="goLive(currentChannel)">
+          <div class="card-body card-body--center">
+            <svg class="play-icon" width="52" height="52" viewBox="0 0 24 24" fill="var(--pure-white)" aria-hidden="true">
               <polygon points="6,3 20,12 6,21" />
             </svg>
-            <BaseButton variant="primary" label="Watch live" @click="goLive(currentChannel)" />
+            <div class="card-info">
+              <div class="card-badge-row">
+                <span class="live-badge">NA ŻYWO</span>
+                <span class="card-header-title">{{ currentChannel.title }}</span>
+              </div>
+              <h1 class="card-event">{{ currentChannel.programName }}</h1>
+              <p v-if="programDescription" class="card-desc">{{ programDescription }}</p>
+              <div v-if="currentChannel.progress > 0 && !currentProgram?._virtual" class="card-progress">
+                <span>{{ startLabel }}</span>
+                <div class="progress-bar"><div class="progress-fill" :style="{ width: currentChannel.progress + '%' }" /></div>
+                <span>{{ currentChannel.endLabel }}<template v-if="minutesLeft"> · do końca {{ minutesLeft }}</template></span>
+              </div>
+              <BaseButton class="hero-btn" variant="primary" label="Oglądaj na żywo" />
+            </div>
           </div>
-          <p class="card-event" v-if="currentChannel">{{ currentChannel.programName }}</p>
         </article>
+
+        <aside class="hero-upcoming">
+          <h2 class="hero-upcoming-title">Dzisiaj też na {{ currentChannel.title }}</h2>
+          <p v-if="!upcoming.length" class="hero-upcoming-empty">Brak zaplanowanych programów na dziś.</p>
+          <div v-for="p in upcoming" :key="p.id" class="hero-upcoming-item">
+            <span class="hero-upcoming-time">{{ hhmm(p.start) }}</span>
+            <div class="hero-upcoming-text">
+              <div class="hero-upcoming-name">{{ p.title }}</div>
+              <div class="hero-upcoming-cat">{{ p.category?.name }}</div>
+            </div>
+          </div>
+        </aside>
       </div>
 
-      <button class="carousel-arrow carousel-arrow--right" aria-label="Następny" @click="goNext">›</button>
-    </div>
-    <div class="dots">
-      <button
-        v-for="(_, i) in store.channels"
-        :key="i"
-        class="dot"
-        :class="{ active: i === currentIndex }"
-        @click="switchTo(i)"
-      />
     </div>
   </section>
 </template>
@@ -129,6 +110,18 @@ function clickCard(channel: any, idx: number) {
 .hero {
   position: relative;
   width: 100%;
+}
+
+.hero-skeleton-row {
+  display: flex;
+  gap: 16px;
+}
+
+.hero-skeleton {
+  flex: 2 1 0;
+  height: 330px;
+  border-radius: 12px;
+  border: 1px solid #2a282c;
 }
 
 .carousel-wrap {
@@ -140,146 +133,205 @@ function clickCard(channel: any, idx: number) {
 
 .carousel {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 32px;
-  height: 400px;
+  align-items: stretch;
+  gap: 16px;
   flex: 1;
   min-width: 0;
 }
 
 .card-wrap {
-  flex: 1 1 0;
+  flex: 2 1 0;
   min-width: 0;
   cursor: pointer;
-  z-index: 1;
-  position: relative;
-  transition: transform 0.45s ease, opacity 0.45s ease;
+  display: flex;
 }
 
-.card-wrap.center {
-  z-index: 2;
-  transform: scale(1.15);
-}
-
-.card-wrap:not(.center) {
-  transform: scale(0.85);
-  opacity: 0.6;
-}
-
-.card-wrap:not(.center):hover {
-  opacity: 0.8;
-}
-
-.card-wrap.center:hover {
-  filter: brightness(1.08);
+.card-wrap.center:hover .card-body {
+  border-color: #555;
 }
 
 .card-body {
+  position: relative;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius);
-  margin-bottom: var(--space-sm);
-  min-height: 200px;
-  padding: var(--space-md);
+  justify-content: flex-end;
+  min-height: 330px;
+  overflow: hidden;
+  border-radius: 12px;
+  transition: border-color 0.2s;
 }
 
 .card-body--center {
-  background: var(--secondary-dark);
-  gap: var(--space-md);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.card-body--side {
-  background: var(--primary-dark);
-  gap: 0;
-  height: 200px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.card-header-title {
-  font-size: var(--channel-title-size);
-  color: var(--light-grey);
-  text-align: center;
+  background: radial-gradient(120% 120% at 20% 10%, #2a1416 0%, var(--secondary-dark) 55%, var(--primary-dark) 100%);
+  border: 1px solid #2a282c;
 }
 
 .play-icon {
-  flex-shrink: 0;
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  transform: translate(-50%, -50%);
 }
 
-.card-side-title {
-  font-size: 20px;
+.play-icon polygon {
+  stroke: var(--pure-white);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.card-info {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 24px;
+  background: linear-gradient(180deg, rgba(15, 15, 17, 0) 0%, rgba(15, 15, 17, 0.9) 55%);
+}
+
+.card-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.live-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--highlight-red);
+  color: var(--pure-white);
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.card-header-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   color: var(--light-grey);
-  text-align: center;
 }
 
 .card-event {
-  font-size: var(--meta-size);
-  color: var(--disabled-grey);
   margin: 0;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.carousel-mobile {
-  display: none;
-}
-
-.dots {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-sm);
-}
-
-.carousel-arrow {
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid var(--light-grey);
-  background: transparent;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
   color: var(--pure-white);
-  font-size: 24px;
-  line-height: 1;
-  cursor: pointer;
+  text-align: left;
+}
+
+.card-desc {
+  margin: 0;
+  max-width: 560px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--light-grey);
+  text-align: left;
+}
+
+.card-progress {
   display: flex;
   align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
+  gap: 12px;
+  width: 100%;
+  font-size: 12px;
+  color: var(--light-grey);
 }
 
-.carousel-arrow:hover {
-  background: var(--highlight-red);
-  border-color: var(--highlight-red);
+.progress-bar {
+  flex: 1;
+  max-width: 280px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.15);
 }
 
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: none;
-  background: var(--disabled-grey);
-  cursor: pointer;
-  padding: 0;
-  transition: background 0.2s;
-}
-
-.dot.active {
+.progress-fill {
+  height: 100%;
+  border-radius: 2px;
   background: var(--highlight-red);
 }
 
-@keyframes slideInRight {
-  from { transform: translateX(60px); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
+.hero-upcoming {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 18px 20px;
+  background: var(--secondary-dark);
+  border: 1px solid #2a282c;
+  border-radius: 12px;
 }
-@keyframes slideInLeft {
-  from { transform: translateX(-60px); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
+
+.hero-upcoming-title {
+  margin: 0 0 8px;
+  font-family: var(--font-family);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--pure-white);
+}
+
+.hero-upcoming-empty {
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid #2a282c;
+  font-size: 13px;
+  color: #9A9AA3;
+}
+
+.hero-upcoming-item {
+  display: flex;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid #2a282c;
+}
+
+.hero-upcoming-time {
+  flex: none;
+  width: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pure-white);
+}
+
+.hero-upcoming-text {
+  min-width: 0;
+}
+
+.hero-upcoming-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--pure-white);
+}
+
+.hero-upcoming-cat {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #9A9AA3;
+}
+
+
+
+
+
+
+@media (max-width: 900px) {
+  .hero-skeleton-row {
+    flex-direction: column;
+  }
+
+  .hero-skeleton {
+    flex: none;
+  }
+
+  .carousel {
+    flex-direction: column;
+  }
+
+  .card-wrap {
+    flex: none;
+  }
 }
 
 @media (max-width: 768px) {
@@ -287,37 +339,55 @@ function clickCard(channel: any, idx: number) {
     gap: 0;
   }
 
-  .carousel-desktop {
+
+  .card-body {
+    min-height: 264px;
+  }
+
+  .card-info {
+    padding: 20px;
+    gap: 10px;
+  }
+
+  .card-event {
+    font-size: 22px;
+  }
+
+  .card-desc {
     display: none;
   }
 
-  .carousel-mobile {
-    display: block;
-    flex: 1;
-    height: 320px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .play-icon {
+    width: 44px;
+    height: 44px;
+    top: 34%;
   }
 
-  .card-mobile {
-    width: 100%;
-    cursor: pointer;
+  .hero-upcoming {
+    padding: 16px 16px 4px;
   }
 
-  .card-mobile.slide-right {
-    animation: slideInRight 0.3s ease;
+  .hero-upcoming-title {
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+}
+
+.hero-btn {
+  padding: 10px 20px;
+  font-size: 14px;
+}
+.hero-skeleton--aside {
+  flex: 1 1 0;
+}
+
+@media (max-width: 768px) {
+  .hero-skeleton {
+    height: 264px;
   }
 
-  .card-mobile.slide-left {
-    animation: slideInLeft 0.3s ease;
-  }
-
-  .carousel-arrow {
-    width: 32px;
-    height: 32px;
-    font-size: 20px;
-    z-index: 3;
+  .hero-skeleton--aside {
+    height: 140px;
   }
 }
 </style>

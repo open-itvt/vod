@@ -14,6 +14,10 @@ export interface Channel {
   type: ContentType
   programStart?: number
   programEnd?: number
+  /** godzina końca bieżącego programu (HH:MM) */
+  endLabel?: string
+  /** następny program: „18:30 Magazyn” */
+  nextProgram?: string
 }
 
 export interface VodItem {
@@ -30,6 +34,8 @@ export interface VodItem {
   views: number
   /** czas trwania w sekundach; 0 = transmisja na żywo (bez nagrania) */
   duration?: number
+  /** skąd gra nagranie: Odysee (embed) albo własny serwer VOD iTVT (web-player); brak = Odysee */
+  source?: 'odysee' | 'itvt'
 }
 
 export type SearchableItem = Channel | (VodItem & { type: 'vod' })
@@ -80,6 +86,14 @@ function mapEpgToChannel(epg: ApiEpgChannel, now: Date = new Date()): Channel {
     }
   }
 
+  const hhmm = (d: Date) => `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`
+  const endLabel = current ? hhmm(new Date(current.end)) : undefined
+  const refStart = new Date((current ?? upcoming)?.start ?? now).getTime()
+  const nextP = [...(epg.epg ?? [])]
+    .filter(p => !p._virtual && new Date(p.start).getTime() > refStart)
+    .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())[0]
+  const nextProgram = nextP ? `${hhmm(new Date(nextP.start))} ${nextP.title}` : undefined
+
   let name = slugify(epg.name)
   if (epg.name === 'Oliwier Stream') name = 'o-stream'
 
@@ -107,16 +121,29 @@ function mapEpgToChannel(epg: ApiEpgChannel, now: Date = new Date()): Channel {
     type: 'tv',
     programStart,
     programEnd,
+    endLabel,
+    nextProgram,
   }
+}
+
+// Szkielet ładowania ma być widoczny choć chwilę, nawet gdy API odpowie od razu (bez migotania)
+const MIN_SKELETON_MS = 500
+let firstLoad = true
+function minSkeleton(): Promise<void> {
+  if (!firstLoad) return Promise.resolve()
+  return new Promise(resolve => setTimeout(() => {
+    firstLoad = false
+    resolve()
+  }, MIN_SKELETON_MS))
 }
 
 export const useStreamStore = defineStore('stream', () => {
   const channels = ref<Channel[]>([])
   const rawEpg = ref<ApiEpgChannel[]>([])
   const vodItems = ref<VodItem[]>([])
-  const vodLoading = ref(false)
+  const vodLoading = ref(true)
   const vodError = ref<string | null>(null)
-  const epgLoading = ref(false)
+  const epgLoading = ref(true)
 
   const searchQuery = ref('')
 
@@ -167,7 +194,8 @@ export const useStreamStore = defineStore('stream', () => {
     vodLoading.value = true
     vodError.value = null
     try {
-      vodItems.value = await fetchChannelVideos()
+      const [items] = await Promise.all([fetchChannelVideos(), minSkeleton()])
+      vodItems.value = items
     } catch (err: any) {
       vodError.value = err?.message || 'Failed to load VODs'
     } finally {
@@ -178,7 +206,7 @@ export const useStreamStore = defineStore('stream', () => {
   async function loadEpg() {
     epgLoading.value = true
     try {
-      const epg = await fetchEpgChannels()
+      const [epg] = await Promise.all([fetchEpgChannels(), minSkeleton()])
       rawEpg.value = epg
       channels.value = epg.map(c => mapEpgToChannel(c))
       startProgressTimer()
