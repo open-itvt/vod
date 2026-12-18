@@ -14,6 +14,10 @@ export interface Channel {
   type: ContentType
   programStart?: number
   programEnd?: number
+  /** godzina końca bieżącego programu (HH:MM) */
+  endLabel?: string
+  /** następny program: „18:30 Magazyn” */
+  nextProgram?: string
 }
 
 export interface VodItem {
@@ -82,6 +86,14 @@ function mapEpgToChannel(epg: ApiEpgChannel, now: Date = new Date()): Channel {
     }
   }
 
+  const hhmm = (d: Date) => `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`
+  const endLabel = current ? hhmm(new Date(current.end)) : undefined
+  const refStart = new Date((current ?? upcoming)?.start ?? now).getTime()
+  const nextP = [...(epg.epg ?? [])]
+    .filter(p => !p._virtual && new Date(p.start).getTime() > refStart)
+    .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())[0]
+  const nextProgram = nextP ? `${hhmm(new Date(nextP.start))} ${nextP.title}` : undefined
+
   let name = slugify(epg.name)
   if (epg.name === 'Oliwier Stream') name = 'o-stream'
 
@@ -109,6 +121,8 @@ function mapEpgToChannel(epg: ApiEpgChannel, now: Date = new Date()): Channel {
     type: 'tv',
     programStart,
     programEnd,
+    endLabel,
+    nextProgram,
   }
 }
 

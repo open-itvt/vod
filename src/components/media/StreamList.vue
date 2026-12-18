@@ -27,12 +27,12 @@ const visibleChannels = computed(() =>
 <style scoped>
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
 }
 
 .card-skeleton {
-  min-height: 168px;
+  aspect-ratio: 16 / 9;
   border-radius: 10px;
   border: 1px solid #2a282c;
 }
