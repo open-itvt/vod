@@ -221,8 +221,8 @@ watch(
   max-height: 80vh;
   display: flex;
   flex-direction: column;
-  background: var(--secondary-dark);
-  border: 1px solid #2a282c;
+  background: #0C0C0E;
+  border: 1px solid #222024;
   border-radius: 12px;
   overflow: hidden;
 }
@@ -232,7 +232,7 @@ watch(
   align-items: center;
   gap: 12px;
   padding: 14px 16px;
-  border-bottom: 1px solid #2a282c;
+  border-bottom: 1px solid #222024;
 }
 
 .sm-icon {
@@ -268,9 +268,9 @@ kbd {
   display: inline-block;
   min-width: 22px;
   padding: 2px 6px;
-  border: 1px solid #3a373d;
+  border: 1px solid #2a282c;
   border-radius: 5px;
-  background: var(--primary-dark);
+  background: var(--secondary-dark);
   color: var(--light-grey);
   font-family: var(--font-family);
   font-size: 11px;
@@ -309,8 +309,8 @@ kbd {
 }
 
 .sm-item.active {
-  background: #1d1b1e;
-  border-color: #2a282c;
+  background: #161416;
+  border-color: #222024;
 }
 
 .sm-thumb-wrap {
@@ -407,7 +407,7 @@ kbd {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 16px;
-  border-top: 1px solid #2a282c;
+  border-top: 1px solid #222024;
   font-size: 12px;
   color: #9A9AA3;
 }
