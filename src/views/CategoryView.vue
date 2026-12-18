@@ -3,12 +3,13 @@ import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStreamStore } from '../stores/streamStore'
 import { groupCategories } from '../utils/groupCategories'
-import { cleanTitle, formatDuration, pluralVideos } from '../utils/format'
+import { cleanTitle, formatDuration, hideBrokenImage, pluralVideos } from '../utils/format'
 
 const route = useRoute()
 const router = useRouter()
 const store = useStreamStore()
 
+const catFilter = ref('all')
 const sortBy = ref<'name' | 'date'>('name')
 const sortDir = ref<'asc' | 'desc'>('asc')
 
@@ -43,7 +44,7 @@ const items = computed(() => {
   if (!category.value) return []
 
   let results = isAll.value
-    ? store.vodItems.map(v => ({ ...v, type: 'vod' as const }))
+    ? (catFilter.value === 'all' ? store.vodItems : store.itemsByCategory(catFilter.value)).map(v => ({ ...v, type: 'vod' as const }))
     : group.value
       ? [...new Map(group.value.members.flatMap(m => store.itemsByCategory(m.name)).map(v => [v.id, v])).values()]
       : store.itemsByCategory(category.value.name)
@@ -96,6 +97,17 @@ function goToItem(item: { programSlug: string; part: number }) {
         </div>
       </div>
 
+      <div v-if="isAll" class="filter-chips" role="group" aria-label="Filtr kategorii">
+        <button class="chip" :class="{ active: catFilter === 'all' }" @click="catFilter = 'all'">Wszystkie</button>
+        <button
+          v-for="c in store.categories"
+          :key="c.slug"
+          class="chip"
+          :class="{ active: catFilter === c.name }"
+          @click="catFilter = c.name"
+        >{{ c.name }}</button>
+      </div>
+
       <p class="item-count">Liczba wyników: {{ items.length }}</p>
 
       <div v-if="store.vodLoading && !items.length" class="items-grid" role="status" aria-busy="true" aria-label="Ładowanie nagrań">
@@ -115,9 +127,10 @@ function goToItem(item: { programSlug: string; part: number }) {
             <div class="item-thumb-wrap">
               <img
                 :src="item.thumbnailUrl"
-                :alt="cleanTitle(item.title)"
+                alt=""
                 class="item-thumb skeleton"
                 loading="lazy"
+                @error="hideBrokenImage"
               />
               <span v-if="item.part" class="item-part">Część {{ item.part }}</span>
               <span v-if="item.duration" class="item-duration">{{ formatDuration(item.duration) }}</span>
@@ -216,6 +229,35 @@ function goToItem(item: { programSlug: string; part: number }) {
 .filter-btn.active {
   background: var(--highlight-red);
   color: var(--pure-white);
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid #2a282c;
+  border-radius: 18px;
+  background: var(--secondary-dark);
+  color: var(--pure-white);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.chip:hover {
+  border-color: #555;
+}
+
+.chip.active {
+  border-color: var(--highlight-red);
+  background: #2a1416;
 }
 
 .item-count {
@@ -336,6 +378,7 @@ function goToItem(item: { programSlug: string; part: number }) {
 }
 
 .other-card {
+  color: inherit;
   display: flex;
   flex-direction: column;
   align-items: flex-start;

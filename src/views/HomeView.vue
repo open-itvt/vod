@@ -5,7 +5,7 @@ import HeroPlayer from '../components/media/HeroPlayer.vue'
 import StreamList from '../components/media/StreamList.vue'
 import LatestVod from '../components/media/LatestVod.vue'
 import RegulaminPopup from '../components/RegulaminPopup.vue'
-import { pluralVideos } from '../utils/format'
+import { hideBrokenImage, pluralVideos } from '../utils/format'
 import { useStreamStore } from '../stores/streamStore'
 
 const route = useRoute()
@@ -127,8 +127,9 @@ const faqItems = [
             <img
               v-if="getThumbnail(cat.name)"
               :src="getThumbnail(cat.name)"
-              :alt="cat.name"
+              alt=""
               class="cat-img"
+              @error="hideBrokenImage"
             />
             <span v-else class="cat-fallback">{{ cat.name }}</span>
           </div>
@@ -268,6 +269,7 @@ main {
 }
 
 .category-card {
+  color: inherit;
   display: flex;
   flex-direction: column;
   align-items: flex-start;

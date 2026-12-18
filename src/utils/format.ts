@@ -19,3 +19,8 @@ export function pluralVideos(n: number): string {
   const word = n === 1 ? 'nagranie' : last >= 2 && last <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'nagrania' : 'nagrań'
   return `${n} ${word}`
 }
+
+/** Obrazek, który się nie załadował, znika — widać szkielet/gradient pod spodem zamiast ikony błędu i tekstu alt. */
+export function hideBrokenImage(e: Event): void {
+  ;(e.target as HTMLElement).style.visibility = 'hidden'
+}

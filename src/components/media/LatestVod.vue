@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import type { VodItem } from '../../stores/streamStore'
-import { cleanTitle, formatDuration } from '../../utils/format'
+import { cleanTitle, formatDuration, hideBrokenImage } from '../../utils/format'
 
 defineProps<{ items: VodItem[]; loading?: boolean }>()
 
@@ -28,7 +28,7 @@ function formatDate(releaseTime: number): string {
   <div v-else class="latest-grid">
     <router-link v-for="item in items" :key="item.claimId" :to="link(item)" class="latest-card">
       <div class="latest-thumb-wrap">
-        <img :src="item.thumbnailUrl" :alt="cleanTitle(item.title)" class="latest-thumb skeleton" loading="lazy" />
+        <img :src="item.thumbnailUrl" alt="" class="latest-thumb skeleton" loading="lazy" @error="hideBrokenImage" />
         <span v-if="item.duration" class="latest-duration">{{ formatDuration(item.duration) }}</span>
       </div>
       <h3 class="latest-title">{{ cleanTitle(item.title) }}</h3>
@@ -50,6 +50,7 @@ function formatDate(releaseTime: number): string {
 }
 
 .latest-card {
+  color: inherit;
   display: flex;
   flex-direction: column;
   gap: 6px;

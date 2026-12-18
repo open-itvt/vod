@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { hideBrokenImage } from '../utils/format'
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStreamStore, type ContentType } from '../stores/streamStore'
@@ -133,8 +134,9 @@ function goToItem(item: any) {
               <img
                 v-if="'thumbnailUrl' in item"
                 :src="item.thumbnailUrl"
-                :alt="item.title"
-                class="result-thumb"
+                alt=""
+                class="result-thumb skeleton"
+                @error="hideBrokenImage"
                 loading="lazy"
               />
               <h3 class="result-card-title">{{ item.title }}</h3>
