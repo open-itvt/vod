@@ -5,7 +5,7 @@ const emit = defineEmits<{ done: [] }>()
 
 const showPopup = ref(false)
 const COOKIE_NAME = 'iVodRel'
-const COOKIE_VALUE = '1.0.0'
+const COOKIE_VALUE = '1.1.0'
 
 function getCookie(name: string): string | null {
   const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'))
@@ -48,7 +48,7 @@ function handleClose() {
               </div>
               <div class="feature-text">
                 <strong>VOD na żądanie</strong>
-                <span>Oglądaj nagrania programów z kanałów iTVT Group w dowolnym momencie</span>
+                <span>Oglądaj nagrania programów z kanałów iTVT Poland Group w dowolnym momencie</span>
               </div>
             </div>
             <div class="feature">
