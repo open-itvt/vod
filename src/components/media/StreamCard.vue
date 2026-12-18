@@ -41,7 +41,7 @@ function goLive(channel: Channel) {
 .card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   cursor: pointer;
 }
 
@@ -65,7 +65,7 @@ function goLive(channel: Channel) {
 
 .card-thumb-name {
   max-width: 100%;
-  font-size: 44px;
+  font-size: 32px;
   font-weight: 700;
   line-height: 1.1;
   text-align: center;
@@ -112,7 +112,7 @@ function goLive(channel: Channel) {
 }
 
 .card-title {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--pure-white);
   margin: 0;
@@ -123,7 +123,7 @@ function goLive(channel: Channel) {
 }
 
 .card-meta {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--light-grey);
   margin: 0;
 }
@@ -134,7 +134,7 @@ function goLive(channel: Channel) {
 }
 
 .card-next {
-  font-size: 13px;
+  font-size: 12px;
   margin: 0;
 }
 

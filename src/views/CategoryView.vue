@@ -194,13 +194,13 @@ function goToItem(item: { programSlug: string; part: number }) {
 }
 
 .filter-btn {
-  padding: 7px 16px;
+  padding: 5px 14px;
   border: none;
   border-radius: 7px;
   background: transparent;
   color: var(--pure-white);
   font-family: var(--font-family);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.2s;
@@ -219,8 +219,8 @@ function goToItem(item: { programSlug: string; part: number }) {
 
 .items-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-  gap: 32px 20px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 24px 16px;
 }
 
 .item-card {
@@ -282,7 +282,7 @@ function goToItem(item: { programSlug: string; part: number }) {
 }
 
 .item-title {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.35;
   color: var(--pure-white);
@@ -295,7 +295,7 @@ function goToItem(item: { programSlug: string; part: number }) {
 }
 
 .item-program {
-  font-size: 13px;
+  font-size: 12px;
   color: #9A9AA3;
   margin: 0;
 }

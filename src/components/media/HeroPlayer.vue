@@ -80,7 +80,7 @@ function switchTo(index: number) {
       <div class="carousel carousel-desktop">
         <article :key="currentChannel.id" class="card-wrap center" @click="goLive(currentChannel)">
           <div class="card-body card-body--center">
-            <svg class="play-icon" width="72" height="72" viewBox="0 0 24 24" fill="var(--pure-white)" aria-hidden="true">
+            <svg class="play-icon" width="52" height="52" viewBox="0 0 24 24" fill="var(--pure-white)" aria-hidden="true">
               <polygon points="6,3 20,12 6,21" />
             </svg>
             <div class="card-info">
@@ -95,7 +95,7 @@ function switchTo(index: number) {
                 <div class="progress-bar"><div class="progress-fill" :style="{ width: currentChannel.progress + '%' }" /></div>
                 <span>{{ currentChannel.endLabel }}<template v-if="minutesLeft"> · do końca {{ minutesLeft }}</template></span>
               </div>
-              <BaseButton variant="primary" label="Oglądaj na żywo" />
+              <BaseButton class="hero-btn" variant="primary" label="Oglądaj na żywo" />
             </div>
           </div>
         </article>
@@ -134,7 +134,7 @@ function switchTo(index: number) {
 }
 
 .hero-skeleton {
-  height: 400px;
+  height: 300px;
   border-radius: 12px;
   border: 1px solid #2a282c;
 }
@@ -149,7 +149,7 @@ function switchTo(index: number) {
 .carousel {
   display: flex;
   align-items: stretch;
-  gap: 24px;
+  gap: 16px;
   flex: 1;
   min-width: 0;
 }
@@ -171,7 +171,7 @@ function switchTo(index: number) {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 400px;
+  min-height: 300px;
   overflow: hidden;
   border-radius: 12px;
   transition: border-color 0.2s;
@@ -200,8 +200,8 @@ function switchTo(index: number) {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
-  padding: var(--space-lg);
+  gap: 10px;
+  padding: 24px;
   background: linear-gradient(180deg, rgba(15, 15, 17, 0) 0%, rgba(15, 15, 17, 0.9) 55%);
 }
 
@@ -230,7 +230,7 @@ function switchTo(index: number) {
 
 .card-event {
   margin: 0;
-  font-size: 36px;
+  font-size: 28px;
   font-weight: 700;
   line-height: 1.15;
   color: var(--pure-white);
@@ -239,9 +239,9 @@ function switchTo(index: number) {
 
 .card-desc {
   margin: 0;
-  max-width: 640px;
-  font-size: 16px;
-  line-height: 1.5;
+  max-width: 560px;
+  font-size: 14px;
+  line-height: 1.45;
   color: var(--light-grey);
   text-align: left;
 }
@@ -251,14 +251,14 @@ function switchTo(index: number) {
   align-items: center;
   gap: 12px;
   width: 100%;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--light-grey);
 }
 
 .progress-bar {
   flex: 1;
-  max-width: 360px;
-  height: 4px;
+  max-width: 280px;
+  height: 3px;
   border-radius: 2px;
   background: rgba(255, 255, 255, 0.15);
 }
@@ -272,15 +272,15 @@ function switchTo(index: number) {
 .hero-upcoming {
   flex: 1 1 0;
   min-width: 0;
-  padding: 24px;
+  padding: 18px 20px;
   background: var(--secondary-dark);
   border: 1px solid #2a282c;
   border-radius: 12px;
 }
 
 .hero-upcoming-title {
-  margin: 0 0 12px;
-  font-size: 14px;
+  margin: 0 0 8px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--light-grey);
@@ -288,15 +288,15 @@ function switchTo(index: number) {
 
 .hero-upcoming-item {
   display: flex;
-  gap: 16px;
-  padding: 14px 0;
+  gap: 14px;
+  padding: 10px 0;
   border-top: 1px solid #2a282c;
 }
 
 .hero-upcoming-time {
   flex: none;
-  width: 48px;
-  font-size: 14px;
+  width: 44px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--pure-white);
 }
@@ -306,14 +306,14 @@ function switchTo(index: number) {
 }
 
 .hero-upcoming-name {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--pure-white);
 }
 
 .hero-upcoming-cat {
   margin-top: 2px;
-  font-size: 13px;
+  font-size: 12px;
   color: #9A9AA3;
 }
 
@@ -326,13 +326,13 @@ function switchTo(index: number) {
 
 .carousel-arrow {
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 1px solid var(--light-grey);
   background: transparent;
   color: var(--pure-white);
-  font-size: 24px;
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
   display: flex;
@@ -381,7 +381,7 @@ function switchTo(index: number) {
   }
 
   .card-body {
-    min-height: 328px;
+    min-height: 240px;
   }
 
   .card-info {
@@ -390,7 +390,7 @@ function switchTo(index: number) {
   }
 
   .card-event {
-    font-size: 26px;
+    font-size: 22px;
   }
 
   .card-desc {
@@ -398,8 +398,8 @@ function switchTo(index: number) {
   }
 
   .play-icon {
-    width: 60px;
-    height: 60px;
+    width: 44px;
+    height: 44px;
     top: 34%;
   }
 
@@ -411,5 +411,10 @@ function switchTo(index: number) {
     font-size: 12px;
     margin-bottom: 6px;
   }
+}
+
+.hero-btn {
+  padding: 10px 20px;
+  font-size: 14px;
 }
 </style>

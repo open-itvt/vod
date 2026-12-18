@@ -86,7 +86,7 @@ function formatDate(releaseTime: number): string {
 
 .latest-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.35;
   color: var(--pure-white);
