@@ -1,9 +1,37 @@
 <script setup lang="ts">
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import type { VodItem } from '../../stores/streamStore'
 import { cleanTitle, formatDuration, hideBrokenImage } from '../../utils/format'
 
-defineProps<{ items: VodItem[]; loading?: boolean }>()
+const props = defineProps<{ items: VodItem[]; loading?: boolean }>()
+
+// Siatka dopasowuje się do szerokości; pokazujemy tyle kart, ile mieści się w PEŁNYCH rzędach (max 2 rzędy)
+const ROWS = 2
+const grid = ref<HTMLElement | null>(null)
+const cols = ref(3)
+
+function measure() {
+  const el = grid.value
+  if (!el) return
+  const n = getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length
+  if (n > 0) cols.value = n
+}
+
+const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+watch(grid, (el, prev) => {
+  if (prev) ro?.unobserve(prev)
+  if (el) {
+    ro?.observe(el)
+    measure()
+  }
+})
+onBeforeUnmount(() => ro?.disconnect())
+
+const visible = computed(() => {
+  const n = Math.min(props.items.length, cols.value * ROWS)
+  return props.items.slice(0, n >= cols.value ? Math.floor(n / cols.value) * cols.value : n)
+})
 
 const route = useRoute()
 
@@ -18,15 +46,15 @@ function formatDate(releaseTime: number): string {
 </script>
 
 <template>
-  <div v-if="loading" class="latest-grid" role="status" aria-busy="true" aria-label="Ładowanie nagrań">
-    <div v-for="n in 3" :key="n" class="latest-card">
+  <div v-if="loading" ref="grid" class="latest-grid" role="status" aria-busy="true" aria-label="Ładowanie nagrań">
+    <div v-for="n in cols" :key="n" class="latest-card">
       <div class="latest-thumb skeleton" />
       <div class="latest-skeleton-line skeleton" style="width: 85%" />
       <div class="latest-skeleton-line skeleton" style="width: 50%" />
     </div>
   </div>
-  <div v-else class="latest-grid">
-    <router-link v-for="item in items" :key="item.claimId" :to="link(item)" class="latest-card">
+  <div v-else ref="grid" class="latest-grid">
+    <router-link v-for="item in visible" :key="item.claimId" :to="link(item)" class="latest-card">
       <div class="latest-thumb-wrap">
         <img :src="item.thumbnailUrl" alt="" class="latest-thumb skeleton" loading="lazy" @error="hideBrokenImage" />
         <span v-if="item.duration" class="latest-duration">{{ formatDuration(item.duration) }}</span>
@@ -45,8 +73,8 @@ function formatDate(releaseTime: number): string {
 <style scoped>
 .latest-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 300px));
-  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 24px 16px;
 }
 
 .latest-card {
@@ -121,16 +149,10 @@ function formatDate(releaseTime: number): string {
   color: #9A9AA3;
 }
 
-@media (max-width: 900px) {
-  .latest-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 560px) {
   .latest-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-sm);
+    gap: 20px 12px;
   }
 
   .latest-title {
