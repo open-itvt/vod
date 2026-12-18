@@ -40,7 +40,7 @@ function handleClose() {
           <div class="welcome-badge">Nowość</div>
           <h1 class="welcome-title">Nowy wygląd iVOD!</h1>
           <p class="welcome-sub">
-            Przeprojektowaliśmy stronę główną i kategorie, a nagrania iTVT oglądasz teraz w naszym odtwarzaczu.
+            Przeprojektowaliśmy stronę główną i kategorie, a nagrania iTVT obejrzysz teraz we wbudowanym odtwarzaczu.
           </p>
 
           <div class="welcome-features">
