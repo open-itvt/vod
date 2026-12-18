@@ -127,15 +127,19 @@ function handleAccept() {
   }
 }
 
-/* Transition */
-.popup-enter-active,
+/* Przy pojawieniu bez animacji, po zamknięciu pasek zjeżdża w dół */
 .popup-leave-active {
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition: transform 0.3s ease, opacity 0.3s ease;
 }
 
-.popup-enter-from,
 .popup-leave-to {
+  transform: translateY(100%);
   opacity: 0;
-  transform: translateY(12px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup-leave-active {
+    transition: none;
+  }
 }
 </style>
