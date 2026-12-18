@@ -18,6 +18,9 @@ const visibleChannels = computed(() =>
       :channel="channel"
     />
   </section>
+  <section v-else-if="store.epgLoading" class="grid" role="status" aria-busy="true" aria-label="Ładowanie kanałów">
+    <div v-for="n in 3" :key="n" class="card-skeleton skeleton" />
+  </section>
   <p v-else class="empty">Brak dostępnych kanałów</p>
 </template>
 
@@ -26,6 +29,12 @@ const visibleChannels = computed(() =>
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--space-md);
+}
+
+.card-skeleton {
+  min-height: 168px;
+  border-radius: 10px;
+  border: 1px solid #2a282c;
 }
 
 .empty {

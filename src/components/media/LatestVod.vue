@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import type { VodItem } from '../../stores/streamStore'
+import { cleanTitle, formatDuration } from '../../utils/format'
 
 defineProps<{ items: VodItem[] }>()
 
@@ -19,9 +20,12 @@ function formatDate(releaseTime: number): string {
 <template>
   <div class="latest-grid">
     <router-link v-for="item in items" :key="item.claimId" :to="link(item)" class="latest-card">
-      <img :src="item.thumbnailUrl" :alt="item.title" class="latest-thumb" loading="lazy" />
-      <h3 class="latest-title">{{ item.title }}</h3>
-      <p class="latest-program">{{ item.programName }}</p>
+      <div class="latest-thumb-wrap">
+        <img :src="item.thumbnailUrl" :alt="cleanTitle(item.title)" class="latest-thumb skeleton" loading="lazy" />
+        <span v-if="item.duration" class="latest-duration">{{ formatDuration(item.duration) }}</span>
+      </div>
+      <h3 class="latest-title">{{ cleanTitle(item.title) }}</h3>
+      <p v-if="item.programName !== item.title" class="latest-program">{{ cleanTitle(item.programName) }}</p>
       <span class="latest-meta">
         <template v-if="item.part">Część {{ item.part }}</template>
         <template v-if="item.part && item.releaseTime"> · </template>
@@ -41,31 +45,50 @@ function formatDate(releaseTime: number): string {
 .latest-card {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 12px;
-  background: var(--primary-dark);
-  border-radius: var(--radius);
+  gap: 6px;
   text-decoration: none;
-  transition: filter 0.2s;
 }
 
-.latest-card:hover {
-  filter: brightness(1.1);
+.latest-thumb-wrap {
+  position: relative;
+  margin-bottom: 6px;
 }
 
 .latest-thumb {
+  display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: calc(var(--radius) - 2px);
-  margin-bottom: 6px;
-  background: #000;
+  border-radius: 10px;
+  border: 1px solid #2a282c;
+  transition: border-color 0.2s;
+}
+
+.latest-card:hover .latest-thumb {
+  border-color: #555;
+}
+
+.latest-card:hover .latest-title {
+  text-decoration: underline;
+}
+
+.latest-duration {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--pure-white);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .latest-title {
   margin: 0;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
   color: var(--pure-white);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -81,8 +104,8 @@ function formatDate(releaseTime: number): string {
 }
 
 .latest-meta {
-  font-size: 12px;
-  color: var(--disabled-grey);
+  font-size: 13px;
+  color: #9A9AA3;
 }
 
 @media (max-width: 900px) {
@@ -95,10 +118,6 @@ function formatDate(releaseTime: number): string {
   .latest-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-sm);
-  }
-
-  .latest-card {
-    padding: 8px;
   }
 
   .latest-title {

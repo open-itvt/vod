@@ -30,6 +30,8 @@ export interface VodItem {
   views: number
   /** czas trwania w sekundach; 0 = transmisja na żywo (bez nagrania) */
   duration?: number
+  /** skąd gra nagranie: Odysee (embed) albo własny serwer VOD iTVT (web-player); brak = Odysee */
+  source?: 'odysee' | 'itvt'
 }
 
 export type SearchableItem = Channel | (VodItem & { type: 'vod' })

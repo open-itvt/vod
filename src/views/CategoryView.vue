@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStreamStore } from '../stores/streamStore'
 import { groupCategories } from '../utils/groupCategories'
+import { cleanTitle, formatDuration } from '../utils/format'
 
 const route = useRoute()
 const router = useRouter()
@@ -105,15 +106,18 @@ function goToItem(item: { programSlug: string; part: number }) {
           @click="goToItem(item)"
         >
           <div class="item-card-body">
-            <img
-              :src="item.thumbnailUrl"
-              :alt="item.title"
-              class="item-thumb"
-              loading="lazy"
-            />
-            <h3 class="item-title">{{ item.title }}</h3>
-            <p class="item-program">{{ item.programName }}</p>
-            <span v-if="item.part" class="item-meta">Część {{ item.part }}</span>
+            <div class="item-thumb-wrap">
+              <img
+                :src="item.thumbnailUrl"
+                :alt="cleanTitle(item.title)"
+                class="item-thumb skeleton"
+                loading="lazy"
+              />
+              <span v-if="item.part" class="item-part">Część {{ item.part }}</span>
+              <span v-if="item.duration" class="item-duration">{{ formatDuration(item.duration) }}</span>
+            </div>
+            <h3 class="item-title">{{ cleanTitle(item.title) }}</h3>
+            <p v-if="item.programName !== item.title" class="item-program">{{ cleanTitle(item.programName) }}</p>
           </div>
         </article>
       </div>
@@ -183,23 +187,27 @@ function goToItem(item: { programSlug: string; part: number }) {
 .sort-group {
   display: flex;
   gap: 4px;
+  padding: 4px;
+  background: var(--secondary-dark);
+  border: 1px solid #2a282c;
+  border-radius: 10px;
 }
 
 .filter-btn {
-  padding: 6px 14px;
-  border: 1px solid var(--light-grey);
-  border-radius: var(--radius);
+  padding: 7px 16px;
+  border: none;
+  border-radius: 7px;
   background: transparent;
-  color: var(--light-grey);
+  color: var(--pure-white);
   font-family: var(--font-family);
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background 0.2s;
 }
 
 .filter-btn.active {
   background: var(--highlight-red);
-  border-color: var(--highlight-red);
   color: var(--pure-white);
 }
 
@@ -211,52 +219,85 @@ function goToItem(item: { programSlug: string; part: number }) {
 
 .items-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 32px 20px;
 }
 
 .item-card {
-  padding: var(--space-md);
-  background: var(--primary-dark);
-  border-radius: var(--radius);
   cursor: pointer;
-  transition: filter 0.2s;
-}
-
-.item-card:hover {
-  filter: brightness(1.1);
 }
 
 .item-card-body {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+}
+
+.item-thumb-wrap {
+  position: relative;
+  margin-bottom: 6px;
 }
 
 .item-thumb {
+  display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: calc(var(--radius) - 2px);
-  margin-bottom: var(--space-sm);
+  border-radius: 10px;
+  border: 1px solid #2a282c;
+  transition: border-color 0.2s;
+}
+
+.item-card:hover .item-thumb {
+  border-color: #555;
+}
+
+.item-card:hover .item-title {
+  text-decoration: underline;
+}
+
+.item-part {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  background: rgba(15, 15, 17, 0.7);
+  color: var(--pure-white);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.item-duration {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--pure-white);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .item-title {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
+  line-height: 1.35;
   color: var(--pure-white);
   margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .item-program {
-  font-size: var(--program-desc-size);
-  color: var(--light-grey);
+  font-size: 13px;
+  color: #9A9AA3;
   margin: 0;
-}
-
-.item-meta {
-  font-size: var(--meta-size);
-  color: var(--disabled-grey);
 }
 
 .back-link {
@@ -329,7 +370,8 @@ function goToItem(item: { programSlug: string; part: number }) {
 
 @media (max-width: 768px) {
   .items-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
   }
 
   .other-grid {

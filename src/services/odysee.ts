@@ -11,6 +11,9 @@ export interface ApiVodItem {
   duration: number
   releaseTime: number
   url: string
+  /** katalog API (v2/v3): `playout` = nagranie z własnego serwera VOD */
+  origin?: string
+  hlsUrl?: string
 }
 
 export interface ApiEpgChannel {
@@ -49,6 +52,20 @@ function parseProgramName(title: string): string {
   return cleaned || title
 }
 
+const ITVT_VOD_HOST = 'assets-vod.itvt.xyz'
+
+/** Nagranie z własnego serwera VOD (HLS), a nie z Odysee: gra w web-playerze (wszystkie jakości). */
+function isItvtVod(item: ApiVodItem): boolean {
+  for (const u of [item.hlsUrl, item.url]) {
+    try {
+      if (u && new URL(u).host === ITVT_VOD_HOST) return true
+    } catch {
+      /* zły adres -> nie nasz */
+    }
+  }
+  return false
+}
+
 function mapApiToVodItem(item: ApiVodItem): VodItem {
   const part = extractPart(item.title)
   const videoName = item.name
@@ -73,6 +90,7 @@ function mapApiToVodItem(item: ApiVodItem): VodItem {
     releaseTime: item.releaseTime,
     views: 0,
     duration: item.duration,
+    source: isItvtVod(item) ? 'itvt' : 'odysee',
   }
 }
 

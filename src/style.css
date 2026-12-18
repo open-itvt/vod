@@ -46,3 +46,19 @@ body {
     --space-lg: 16px;
   }
 }
+
+/* Szkielet ładowania (zamiast pustych miejsc i niezaładowanych miniatur) */
+.skeleton {
+  background: linear-gradient(90deg, #1b191c 0%, #28252b 50%, #1b191c 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}

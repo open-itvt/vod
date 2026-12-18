@@ -67,6 +67,7 @@ function clickCard(channel: any, idx: number) {
 
 <template>
   <section class="hero">
+    <div v-if="!store.channels.length && store.epgLoading" class="hero-skeleton skeleton" role="status" aria-busy="true" aria-label="Ładowanie kanałów" />
     <div class="carousel-wrap">
       <button class="carousel-arrow carousel-arrow--left" aria-label="Poprzedni" @click="goPrev">‹</button>
 
@@ -85,7 +86,7 @@ function clickCard(channel: any, idx: number) {
               <svg class="play-icon" width="48" height="48" viewBox="0 0 24 24" fill="var(--pure-white)">
                 <polygon points="6,3 20,12 6,21" />
               </svg>
-              <BaseButton variant="primary" label="Watch live" />
+              <BaseButton variant="primary" label="Oglądaj na żywo" />
             </div>
           </template>
           <template v-else>
@@ -105,7 +106,7 @@ function clickCard(channel: any, idx: number) {
             <svg class="play-icon" width="48" height="48" viewBox="0 0 24 24" fill="var(--pure-white)">
               <polygon points="6,3 20,12 6,21" />
             </svg>
-            <BaseButton variant="primary" label="Watch live" @click="goLive(currentChannel)" />
+            <BaseButton variant="primary" label="Oglądaj na żywo" @click="goLive(currentChannel)" />
           </div>
           <p class="card-event" v-if="currentChannel">{{ currentChannel.programName }}</p>
         </article>
@@ -175,7 +176,15 @@ function clickCard(channel: any, idx: number) {
   filter: brightness(1.08);
 }
 
+.hero-skeleton {
+  height: 260px;
+  border-radius: 12px;
+  border: 1px solid #2a282c;
+  margin-bottom: var(--space-md);
+}
+
 .card-body {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -187,26 +196,49 @@ function clickCard(channel: any, idx: number) {
 }
 
 .card-body--center {
-  background: var(--secondary-dark);
+  background: radial-gradient(120% 120% at 20% 10%, #2a1416 0%, var(--secondary-dark) 55%, var(--primary-dark) 100%);
   gap: var(--space-md);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid #2a282c;
+  border-radius: 12px;
+}
+
+.card-body--center::before {
+  content: 'NA ŻYWO';
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--highlight-red);
+  color: var(--pure-white);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
 }
 
 .card-body--side {
-  background: var(--primary-dark);
+  background: radial-gradient(120% 120% at 20% 10%, #1d1415 0%, var(--secondary-dark) 60%, var(--primary-dark) 100%);
   gap: 0;
   height: 200px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid #2a282c;
+  border-radius: 12px;
 }
 
 .card-header-title {
-  font-size: var(--channel-title-size);
-  color: var(--light-grey);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--pure-white);
   text-align: center;
 }
 
 .play-icon {
   flex-shrink: 0;
+}
+
+.play-icon polygon {
+  stroke: var(--pure-white);
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
 
 .card-side-title {
@@ -216,9 +248,15 @@ function clickCard(channel: any, idx: number) {
   text-align: center;
 }
 
+.card-wrap.center .card-event {
+  font-size: var(--program-desc-size);
+  color: var(--light-grey);
+  margin-top: var(--space-sm);
+}
+
 .card-event {
   font-size: var(--meta-size);
-  color: var(--disabled-grey);
+  color: #9A9AA3;
   margin: 0;
   text-align: center;
   white-space: nowrap;
@@ -263,7 +301,7 @@ function clickCard(channel: any, idx: number) {
   height: 8px;
   border-radius: 50%;
   border: none;
-  background: var(--disabled-grey);
+  background: #555;
   cursor: pointer;
   padding: 0;
   transition: background 0.2s;

@@ -32,20 +32,40 @@ function goLive(channel: Channel) {
 
 <style scoped>
 .card {
+  position: relative;
+  min-height: 168px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   padding: var(--space-md);
-  background: var(--primary-dark);
-  border-radius: var(--radius);
+  background: radial-gradient(120% 120% at 20% 10%, #2a1416 0%, var(--secondary-dark) 60%, var(--primary-dark) 100%);
+  border: 1px solid #2a282c;
+  border-radius: 10px;
   cursor: pointer;
-  transition: filter 0.2s ease;
+  transition: border-color 0.2s ease;
+}
+
+.card::before {
+  content: 'NA ŻYWO';
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: var(--highlight-red);
+  color: var(--pure-white);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
 }
 
 .card:hover {
-  filter: brightness(1.1);
+  border-color: #555;
 }
 
 .card-title {
-  font-size: var(--channel-title-size);
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 600;
   color: var(--pure-white);
   margin: 0 0 var(--space-sm);
 }
@@ -53,7 +73,7 @@ function goLive(channel: Channel) {
 .progress-bar {
   width: 100%;
   height: 3px;
-  background: var(--secondary-dark);
+  background: rgba(255, 255, 255, 0.15);
   border-radius: 2px;
   margin-bottom: var(--space-sm);
   overflow: hidden;
@@ -67,7 +87,7 @@ function goLive(channel: Channel) {
 }
 
 .card-meta {
-  font-size: var(--meta-size);
+  font-size: 14px;
   color: var(--light-grey);
   margin: 0;
 }
